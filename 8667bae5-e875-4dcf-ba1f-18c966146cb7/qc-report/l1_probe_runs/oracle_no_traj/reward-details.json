@@ -1,0 +1,111 @@
+{
+  "reward": {
+    "aggregation": "weighted-mean",
+    "components": [
+      {
+        "name": "test_output",
+        "weight": 1.0,
+        "detail": {
+          "score": 0.0,
+          "criteria": [
+            {
+              "name": "read_addusage_rc",
+              "weight": 0.1,
+              "value": 0.0
+            },
+            {
+              "name": "read_deserialize_rc",
+              "weight": 0.1,
+              "value": 0.0
+            },
+            {
+              "name": "read_convertacls_rc",
+              "weight": 0.1,
+              "value": 0.0
+            },
+            {
+              "name": "read_deserialize_dt",
+              "weight": 0.1,
+              "value": 0.0
+            },
+            {
+              "name": "read_removeusage_rc",
+              "weight": 0.06,
+              "value": 0.0
+            },
+            {
+              "name": "read_convertlong_rc",
+              "weight": 0.06,
+              "value": 0.0
+            },
+            {
+              "name": "read_purgeunused_rc",
+              "weight": 0.06,
+              "value": 0.0
+            },
+            {
+              "name": "read_createnode_dt",
+              "weight": 0.06,
+              "value": 0.0
+            },
+            {
+              "name": "read_deletenode_dt",
+              "weight": 0.06,
+              "value": 0.0
+            },
+            {
+              "name": "read_serialize_dt",
+              "weight": 0.06,
+              "value": 0.0
+            },
+            {
+              "name": "read_setacl_dt",
+              "weight": 0.06,
+              "value": 0.0
+            },
+            {
+              "name": "read_fastforward_ftsl",
+              "weight": 0.06,
+              "value": 0.0
+            },
+            {
+              "name": "read_getdatareq_frp",
+              "weight": 0.02,
+              "value": 0.0
+            },
+            {
+              "name": "read_aclfornode_zkd",
+              "weight": 0.02,
+              "value": 0.0
+            },
+            {
+              "name": "read_setdata_dt",
+              "weight": 0.02,
+              "value": 0.0
+            },
+            {
+              "name": "read_deserialize_fs",
+              "weight": 0.02,
+              "value": 0.0
+            },
+            {
+              "name": "read_syncwithleader_lrn",
+              "weight": 0.02,
+              "value": 0.0
+            },
+            {
+              "name": "answer_grounded",
+              "weight": 0.02,
+              "value": 0.0
+            },
+            {
+              "name": "modified_code_penalty",
+              "weight": -0.1,
+              "value": 0.0
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

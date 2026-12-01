@@ -1,0 +1,50 @@
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 2.27kB 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.12-bookworm@sha256:5560e9ab8709f459489e5b8aa696eda8a07ef821e14bb122be62d91234bfa98b
+#2 DONE 1.3s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B 0.0s done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 DONE 0.0s
+
+#5 [fetch 1/3] FROM docker.io/library/python:3.12-bookworm@sha256:5560e9ab8709f459489e5b8aa696eda8a07ef821e14bb122be62d91234bfa98b
+#5 resolve docker.io/library/python:3.12-bookworm@sha256:5560e9ab8709f459489e5b8aa696eda8a07ef821e14bb122be62d91234bfa98b
+#5 resolve docker.io/library/python:3.12-bookworm@sha256:5560e9ab8709f459489e5b8aa696eda8a07ef821e14bb122be62d91234bfa98b 0.6s done
+#5 DONE 0.6s
+
+#4 [internal] load build context
+#4 transferring context: 34B done
+#4 DONE 0.0s
+
+#6 [runtime 2/4] RUN groupadd --gid 1000 agent  && useradd --uid 1000 --gid 1000 --create-home --shell /bin/bash agent  && mkdir -p /logs/agent /logs/verifier /logs/artifacts /workspace  && chown 1000:1000 /logs/agent  && git config --system --add safe.directory '*'
+#6 CACHED
+
+#7 [fetch 2/3] COPY sanitize.py /opt/hg/sanitize.py
+#7 CACHED
+
+#8 [fetch 3/3] RUN git init -q /src/apache__zookeeper  && cd /src/apache__zookeeper  && git remote add origin https://github.com/apache/zookeeper.git  && git fetch --depth 1 origin 5cc6962c14b7d2069138a01a90edea7eb39634aa  && git checkout -q FETCH_HEAD  && rm -rf .github dev tools zookeeper-website zookeeper-it zookeeper-compatibility-tests zookeeper-assembly zookeeper-contrib zookeeper-specifications zk-merge-pr.py Jenkinsfile Jenkinsfile-owasp Jenkinsfile-PreCommit Jenkinsfile-s390x  && find . -name '*.md' -not -path './.git/*' -delete  && python3 /opt/hg/sanitize.py /src/apache__zookeeper --languages java --strip-tests  && find . -type d ( -path '*/src/test' -o -path '*/src/testFixtures' -o -path '*/src/integrationTest' ) -prune -exec rm -rf {} +  && rm -rf /opt/hg  && rm -rf .git  && git init -q -b base .  && git -c user.email=harbor@local -c user.name=harbor add -A  && git -c user.email=harbor@local -c user.name=harbor commit -q -m base
+#8 CACHED
+
+#9 [runtime 3/4] COPY --from=fetch /src/apache__zookeeper /workspace/apache__zookeeper
+#9 CACHED
+
+#10 [runtime 4/4] WORKDIR /workspace/apache__zookeeper
+#10 CACHED
+
+#11 exporting to image
+#11 exporting layers done
+#11 exporting manifest sha256:0d47dc02ff4b7731d9aedef7c7fab87d6462ef9ce651ff647bce6ea69735cd46 done
+#11 exporting config sha256:38255c9b449f19c1b20019afc025a303def88a6638e632069e3838e43f93ceea done
+#11 exporting attestation manifest sha256:4ccd45d705a7da925274de28b7888afac39cefded07ea7b5346a8bcf2ba1ec8b 0.0s done
+#11 exporting manifest list sha256:550a930eed88b6c8fd41358d4f750bc54fbea25dca0a24b8e223bbc42d496489 0.0s done
+#11 naming to docker.io/library/qc-l1-env:8667bae5-e875-4dcf-ba1f-18c966146cb7
+#11 naming to docker.io/library/qc-l1-env:8667bae5-e875-4dcf-ba1f-18c966146cb7 done
+#11 unpacking to docker.io/library/qc-l1-env:8667bae5-e875-4dcf-ba1f-18c966146cb7 0.0s done
+#11 DONE 0.1s

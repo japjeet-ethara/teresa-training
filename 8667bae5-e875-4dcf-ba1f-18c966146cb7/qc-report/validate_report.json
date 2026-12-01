@@ -1,0 +1,84 @@
+{
+  "file_count": 11,
+  "findings": [],
+  "l1_stage": "L1.1",
+  "manifest": {
+    "digests": {
+      "pinned_ref_count": 3,
+      "pinned_refs": [
+        "environment/Dockerfile:8 python:3.12-bookworm@sha256:5560e9ab8709f459489e5b8aa696eda8a07ef821e14bb122be62d91234bfa98b",
+        "environment/Dockerfile:25 python:3.12-bookworm@sha256:5560e9ab8709f459489e5b8aa696eda8a07ef821e14bb122be62d91234bfa98b",
+        "tests/Dockerfile:1 python:3.12-bookworm@sha256:5560e9ab8709f459489e5b8aa696eda8a07ef821e14bb122be62d91234bfa98b"
+      ],
+      "resolved": [
+        "environment/Dockerfile:8 python:3.12-bookworm@sha256:5560e9ab8709f459489e5b8aa696eda8a07ef821e14bb122be62d91234bfa98b",
+        "environment/Dockerfile:25 python:3.12-bookworm@sha256:5560e9ab8709f459489e5b8aa696eda8a07ef821e14bb122be62d91234bfa98b",
+        "tests/Dockerfile:1 python:3.12-bookworm@sha256:5560e9ab8709f459489e5b8aa696eda8a07ef821e14bb122be62d91234bfa98b"
+      ],
+      "unresolved": [],
+      "unresolved_count": 0,
+      "unverified": [],
+      "verified": true
+    },
+    "language": {
+      "cited": {
+        "java": 12
+      },
+      "declared": "java",
+      "dominant": "java"
+    },
+    "metadata": {
+      "base_commit": "5cc6962c14b7d2069138a01a90edea7eb39634aa",
+      "family": "issue_localization",
+      "instance_id": "8667bae5-e875-4dcf-ba1f-18c966146cb7",
+      "language": "java",
+      "repo": "apache/zookeeper"
+    },
+    "task": {
+      "name": "teresa/8667bae5-e875-4dcf-ba1f-18c966146cb7"
+    }
+  },
+  "minimum_file_count_single_step": 11,
+  "parsed_files": 5,
+  "qc_prompt_revision": "2026-10-27/harbor-0.24.0+rewardkit-0.2.x",
+  "severity_counts": {
+    "BLOCKING": 0,
+    "HIGH": 0,
+    "LOW": 0,
+    "MEDIUM": 0
+  },
+  "stats": {
+    "length_chars": 2266
+  },
+  "task_dir": "/mnt/c/Users/AmanT-GRP1873/Desktop/harness/delivery/8667bae5-e875-4dcf-ba1f-18c966146cb7/task",
+  "task_family": "issue_localization",
+  "task_fingerprint": "5dd4f1f01663368a0fbd130bd47534dc8c274b55a313132b5497713b68331030",
+  "task_fingerprint_detail": {
+    "digest": "5dd4f1f01663368a0fbd130bd47534dc8c274b55a313132b5497713b68331030",
+    "files": {
+      "environment/Dockerfile": "b9004b42b478d542f972816c1d867dccaf4b7ad20fdd418c72aba01911084721",
+      "environment/sanitize.py": "276802c42e0b31eda2edf40e96df50981ea71843cc994dfe7a9aab1119a23671",
+      "instruction.md": "9854a348fe22c275bdd8cee82fee4c8c9c1a9f6865b9a3813f1a035afb2508fd",
+      "solution/answer.md": "d14e3fdd4b8530e89ef91ab7ed30b752e1063ae0b5f4f3302d104350d1a75ef8",
+      "solution/solve.sh": "3626de04494edfa7cdfbf3ed32e3eccf587e3c2f25841c764e34a67046e841d4",
+      "task.toml": "28f671d09e907f501c94a1da4e9a912743a86bc6d423ff5a92d7ad8e081336ac",
+      "tests/Dockerfile": "7f11674a724009269197758edcd79a83261ecce6322b363c6087e2247206b64c",
+      "tests/judge.toml": "bfa9fc1e547815bc2edd885bb4fdf17b37598e10eae2ef39783d5bb96b0709ca",
+      "tests/reward.toml": "23d8f99f0b24439592d0f635cece186a06ff191f231d0c4c16622c0f9c282578",
+      "tests/test.sh": "b2ada89cebbe31c14ebae6b4f6338ca8bab218f5c28367a6c4206f36b08744ed",
+      "tests/test_output.py": "d6cfec971e43f34a8e7da339430ed76f1465f1d2f229157d4de4fa39917051f5"
+    },
+    "parts": {
+      "answer": "0df4181dd3eacaff9c69c4bd587bc3eb834344e6313a1d652d7c60a3b6470403",
+      "environment": "444d5bcf840180a9c9218f9c3ce483fd1f3bc59e74d3cac0e24163ea4c85e909",
+      "instruction": "5743f05a69d5d1074555a675b3220382f1c04240d4254d01c92b62884c8c6e83",
+      "manifest": "3245a7ff8274e46bb20636c5169b02cc80b3c779cffa72ca600280d4e5ff3306",
+      "solution": "ef006b6fb511e9f76adba51931e0d2040fcc6e3eb0602a0ba4f3f4f57ba8fb1a",
+      "tests": "46acfd75684c211641d2ae1ed25ea471acf3288d9e972bce7cb7fc515357a21c"
+    },
+    "semantic": {
+      "task.toml": "5c5eea37e37f071b1be09d4e49b07f580699323463131ab61362b3fe99e9302d"
+    }
+  },
+  "task_uuid": "8667bae5-e875-4dcf-ba1f-18c966146cb7"
+}

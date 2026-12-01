@@ -1,0 +1,6 @@
+17:34:42 - LiteLLM:WARNING: get_model_cost_map.py:449 - LiteLLM: Failed to fetch remote model cost map from https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: error fetching https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: could not reach the provider: error sending request: client error (Connect): tls handshake eof. Falling back to local backup.
+17:34:48 - LiteLLM:WARNING: fetch.rs:87 - LiteLLM: model cost map fetch attempt 2/3 failed (error fetching https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json: could not reach the provider: error sending request: client error (Connect): tls handshake eof); retrying in 7.1s
+17:34:55 - LiteLLM:WARNING: get_model_cost_map.py:399 - LiteLLM: Failed to fetch remote model cost map from https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json after 3 attempts; keeping local backup
+reward: 0.4344
+test_output: 0.96
+judge: 0.303

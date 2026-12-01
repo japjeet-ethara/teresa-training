@@ -1,0 +1,335 @@
+{
+  "l1_stage": "L1.3",
+  "task_dir": "C:\\Users\\AmanT-GRP1873\\Desktop\\harness\\delivery\\8667bae5-e875-4dcf-ba1f-18c966146cb7\\task",
+  "task_family": "issue_localization",
+  "task_fingerprint": "5dd4f1f01663368a0fbd130bd47534dc8c274b55a313132b5497713b68331030",
+  "reviewer": "tier2",
+  "flag_rate": 0.0,
+  "revision_note": "Re-review after judge.toml revision 7: only C17 changed (tests/judge.toml:122); its reason clause now accepts either of two source reasons. Weights unchanged (P = 132, 32 criteria). audit_report.json, validate_report.json and validate_task.task_fingerprint() on the current task all give 5dd4f1f01663368a0fbd130bd47534dc8c274b55a313132b5497713b68331030; the previous stale-audit X1 is resolved.",
+  "checks": [
+    {
+      "id": "A",
+      "label": "decoy_exclusion_from_source",
+      "result": "pass",
+      "decoy": "instruction.md:3 'lost a tenant's ACL because its snapshot is fuzzy: the server writes its ACL table before the tree while writes keep landing' + instruction.md:7 'The platform team wants to make snapshots consistent, pausing writes while the tree is written.'",
+      "answer_paragraph": "solution/answer.md:69 'Fuzziness is the designed contract, not the defect. The design repairs such nodes during replay, through `createNode`'s existing-node branch'",
+      "exclusion_mechanism": "b (source-only)",
+      "notes": "Unchanged. Refutable from code: DataTree.java:459-464 replay repair, FileSnap.java:117 'dt.lastProcessedZxid = snapZxid;', LearnerHandler.java:583 live-tree snap sync; second suspect refuted by ReferenceCountedACLCache.java:196-201.",
+      "findings": []
+    },
+    {
+      "id": "B",
+      "label": "compilable_claims_shipped_to_judge",
+      "result": "pass",
+      "notes": "New C15 grades a conclusion and its reason (fuzzy snapshot real but not the cause; restore must handle missing ids): semantic. The carve-outs on C08/C10/C11/C17 make them less identifier-bound, not more compilable.",
+      "findings": []
+    },
+    {
+      "id": "C",
+      "label": "criterion_atomicity_and_self_containment",
+      "result": "pass",
+      "notes": "C04 (tests/judge.toml:38) and C05 (:45) are now each one verdict with its reason (the neighbour behaves as designed and is where the entry disappears / the failure is thrown, not the cause); the closing sentence 'A response that attributes the defect to them does not earn this' states the failing condition of that same verdict, not a second claim. C16b (:115) is one conclusion with no gate. No E3a issue: each names its routines. C15 and the carve-out criteria were ruled in the previous pass and are unchanged. C17 (tests/judge.toml:122, not in the Tier 1 list) ruled: one verdict on one diagnosis, 'a real secondary flaw' - the appended clause spells out what 'secondary' already asserted (real mechanism, not the cause) and the closing sentence states its failing condition; not E3. Revised C17: the reason is now a disjunction of two acceptable source reasons ('for example that an over-count keeps entries alive and cannot drive a live entry's count to zero, or that the entry is removed by a `removeUsage` on an id the restore failed to reserve (either reason earns this') - alternatives for one supporting reason, which widens credit; still one verdict (real but secondary), not E3.",
+      "findings": [],
+      "rulings": [
+        {
+          "id": "C04",
+          "rule": "E3",
+          "ruling": "rejected",
+          "quote": "behave as designed: they remove an ACL entry only when its count reaches zero, so they are where the entry disappears, not what made the count wrong",
+          "why": "', so' derives the innocence verdict from the one behavioural fact (ReferenceCountedACLCache.java:196-201 removes only at count <= 0); deleteNode -> removeUsage is one call chain (DataTree.java:579); one claim."
+        },
+        {
+          "id": "C05",
+          "rule": "E3",
+          "ruling": "rejected",
+          "quote": "behaves as designed: it only reports an id that is missing from the cache, so it is where the failure is thrown, not its cause",
+          "why": "', so' derives the innocence verdict from the one behavioural fact (ReferenceCountedACLCache.java:90-93 throws only when longKeyMap lacks the id); one claim."
+        },
+        {
+          "id": "C06",
+          "rule": "E3",
+          "ruling": "rejected",
+          "quote": "so that an ACL interned after the table was written appears only as a node's id. Restating the instruction's description of the snapshot order is not enough.",
+          "why": "', so that' states the consequence of the one graded fact."
+        },
+        {
+          "id": "C08",
+          "rule": "E3",
+          "ruling": "rejected",
+          "quote": "The response explains that during replay `convertAcls` interns an unknown ACL with `incrementIndex()` (the next value after `aclIndex`), which can hand out an id that a restored node still holds",
+          "why": "'so two nodes share one id' is the consequence of the reissue; the new carve-out adds no claim."
+        },
+        {
+          "id": "C16",
+          "rule": "E3",
+          "ruling": "rejected",
+          "quote": "is the fix); rejecting or quoting that theory does not trigger this gate",
+          "why": "Semicolon inside the decoy gate's scoping notes; one positive claim."
+        },
+        {
+          "id": "C22",
+          "rule": "E3",
+          "ruling": "rejected",
+          "quote": "whose `clear()` builds a new `DataTree` and cache, so the dangling id is gone",
+          "why": "Cause-and-effect of one claim."
+        },
+        {
+          "id": "C23",
+          "rule": "E3",
+          "ruling": "rejected",
+          "quote": "The response notes that a snapshot sync is itself a load of a fuzzy snapshot through the same code, so the same damage can recur if ACL churn coincides with it.",
+          "why": "One claim with its implication."
+        },
+        {
+          "id": "C25",
+          "rule": "E3",
+          "ruling": "rejected",
+          "quote": "the `RuntimeException` escapes `DataTree.processTxn` and `FileTxnSnapLog.fastForwardFromEdits` (which handles only `NoNodeException`), so the restore fails and the server cannot start.",
+          "why": "One propagation chain ending in its consequence."
+        },
+        {
+          "id": "C30",
+          "rule": "E3",
+          "ruling": "rejected",
+          "quote": "including ids absent from the serialized table (for example in `ReferenceCountedACLCache.addUsage`), so replay never reissues an id a restored node holds.",
+          "why": "Purpose clause of the single fix statement."
+        },
+        {
+          "id": "C33",
+          "rule": "E3",
+          "ruling": "rejected",
+          "quote": "must fail closed, so that it grants no permissions (for example by mapping it to an ACL that grants none) and never reads as open",
+          "why": "Same property restated."
+        },
+        {
+          "id": "C35",
+          "rule": "E3",
+          "ruling": "rejected",
+          "quote": "The response states that the correction must preserve the snapshot format, or, if it changes the format, that the change must be backward-compatible so snapshots already on disk still load",
+          "why": "Disjunction of acceptable phrasings of one requirement."
+        }
+      ]
+    },
+    {
+      "id": "D",
+      "label": "keyword_credit_risk",
+      "result": "pass",
+      "notes": "Tier 1 max Jaccard 0.0 checked previously. C15's concession ('the ACL table is written before the nodes while writes continue') restates instruction.md:3, but the criterion pays only for the conclusion that the restore is expected to handle missing ids, which the instruction does not supply (it states the opposite theory as fact).",
+      "findings": []
+    },
+    {
+      "id": "E",
+      "label": "decoy_exclusion_in_rubric",
+      "result": "warn",
+      "notes": "Fuzzy-snapshot decoy excluded by the gate on C01 (5), C15 (5), C16 (5), and by content on C16b (3): a decoy-blaming answer makes consistent snapshots (pause or reorder) the fix, so it cannot 'conclude that the proposed remedy is also unnecessary: the correction keeps fuzzy snapshots, with no pause on writes' and does not earn C16b; removing the gate is right, because an answer that keeps fuzzy snapshots is right on Q2c whatever else it says (G5). Quoting/rejecting answers pass C15/C16/C16b; an empty answer earns nothing. C04/C05 negative path: an empty answer explains nothing and fails; an answer blaming deleteNode/removeUsage or convertLong fails ('A response that attributes the defect to them does not earn this'); an answer with a wrong root that still describes the neighbours as designed earns them, which is the R11-intended behaviour. Tier 1 counts 5 exclusions (floor 3). Split 0.2 / 0.8 (G15). C17 does not touch the fuzzy-snapshot decoy: a decoy-blaming answer that still calls the createNode branch secondary keeps it.",
+      "findings": [
+        {
+          "check": "E5",
+          "severity": "MEDIUM",
+          "problem": "A decoy-blaming answer that is otherwise right keeps well over one third of P_judge: it loses C01, C03, C15, C16, C16b (23/132) and keeps 109/132 = 0.826 (C04/C05 are now kept); a realistic decoy answer keeps about 0.45-0.60.",
+          "file": "tests/judge.toml:12",
+          "evidence": "# Positive-only rubric. Each weight is importance/P with P = 132; positives sum to 1.0.",
+          "fix": "Accept: inside the H7/K7 band (0.50-0.90) for a rest-right wrong answer."
+        }
+      ]
+    },
+    {
+      "id": "F",
+      "label": "oracle_scores_rubric",
+      "result": "pass",
+      "notes": "Changed criteria: C04 met by solution/answer.md:84 '`DataTree.deleteNode`, `ReferenceCountedACLCache.removeUsage` and `convertLong`. They behave as designed: removing an entry whose count reached zero is correct bookkeeping, and refusing an unknown id is correct.' with :15 'The routines that later throw (`convertLong`) or remove the entry (`removeUsage`) do exactly what they are designed to do with the state they are given.' and :79 'The removal here comes from a `removeUsage` on an id that was reissued.'; C05 met by :84 'refusing an unknown id is correct' with :15 (the routine that later throws) and :87 'None of these is the routine that first leaves the bookkeeping wrong.'; C16b met by :120-123 'What the correction must preserve: ... fuzzy snapshots as such, with no pause on writes;'. The oracle attributes nothing to the neighbours. All other criteria unchanged and located as before (C15 :68-69). Weights sum to 1.0. C17 (revised) met by solution/answer.md:78 'This is a real secondary flaw. In `DataTree.createNode`, `aclCache.convertAcls(acl)` increments the count before the existence check. The existing-node branch then replaces `existingChild.acl` without `removeUsage` of the previous id.' and :79 'But it only over-counts. That keeps an unused entry alive until a later reload rebuilds the counts. An over-count cannot drive a live entry to zero, so it cannot produce the missing ACL.'; the oracle never names the branch as the cause (:147 'The `createNode` existing-node branch only over-counts.'). Revised C17 still met by answer.md:78-79, which gives both accepted reasons (:79 'An over-count cannot drive a live entry to zero' and 'The removal here comes from a `removeUsage` on an id that was reissued').",
+      "findings": [],
+      "oracle_predicted_positive": 1.0,
+      "oracle_predicted_negative_trips": 0
+    },
+    {
+      "id": "G",
+      "label": "family_overlay",
+      "result": "pass",
+      "notes": "Unchanged: 2 defect files (answer.md:130-131); symptom hop answer.md:51; neighbour-innocent answer.md:84.",
+      "findings": []
+    },
+    {
+      "id": "I",
+      "label": "instruction_ambiguity",
+      "result": "pass",
+      "findings": [],
+      "rulings": [
+        {
+          "ask": "naming the routine whose own logic is the first to leave the restored server's ACL bookkeeping wrong",
+          "ruling": "unambiguous",
+          "why": "'restored server's' fixes the window to the load (FileTxnSnapLog.java:255 before :268); C01 accepts addUsage or deserialize."
+        },
+        {
+          "ask": "Assess both diagnoses and the proposed remedy from the source",
+          "ruling": "unambiguous",
+          "why": "Both diagnoses and the remedy are stated in instruction.md:3 and :7; each now has its own criteria (Q2a C15, Q2b C17/C18, Q2c C16/C16b)."
+        },
+        {
+          "ask": "every later operation that reads or changes it (including another restart, a re-sync and later writes to the node)",
+          "ruling": "unambiguous",
+          "why": "No criterion grades a closed set (C29 'at least two'; C19 'either reason')."
+        },
+        {
+          "ask": "what heals it and what does not",
+          "ruling": "unambiguous",
+          "why": "Healing events stated in instruction.md:5; C21/C22 grade those."
+        },
+        {
+          "ask": "Say what a complete correction must change and what it must preserve.",
+          "ruling": "unambiguous",
+          "why": "C30-C33 accept any implementation ('for example')."
+        },
+        {
+          "ask": "Give a source-grounded analysis with files, routines and the boundaries of the necessary correction.",
+          "ruling": "unambiguous",
+          "why": "Reporting rule; granularity stated."
+        }
+      ]
+    },
+    {
+      "id": "J",
+      "label": "rival_root",
+      "result": "pass",
+      "rival": "DataTree.createNode (existing-node branch)",
+      "ruling": "refuted",
+      "argument_for_rival": "The second engineer blames it and the source confirms it mis-books: DataTree.java:459 'Long acls = aclCache.convertAcls(acl);' counts before the existence check and :463 'existingChild.acl = acls;' drops the old reference without removeUsage. It runs on exactly the nodes the fuzzy window touched, during the replay after every load.",
+      "refutation": "The load runs first (FileTxnSnapLog.java:255 then :268) and already leaves aclIndex below held ids: ReferenceCountedACLCache.java:173-175 'if (!longKeyMap.containsKey(acl)) { LOG.info(...); return; }' with :130-131 'if (aclIndex < val) { aclIndex = val; }'. The createNode branch only adds counts; only removeUsage's decrement deletes (:196-201), which needs the reissue at :66-69. No comment evidence; Tier 1 K31 lists no sentences.",
+      "findings": [
+        {
+          "check": "K7",
+          "severity": "LOW",
+          "problem": "Previous K7 HIGH resolved: the wrong-root answer (root moved to the createNode branch, which it calls 'the defect') now fails C17 by its closing sentence and loses C01, C03, C17 = 15/132, keeping 117/132 = 0.886 (H7 floor 0.50 met, K7 cap 0.90 met); the margin under the cap is 0.014, so any future weight shift toward non-root criteria will cross it again.",
+          "file": "tests/judge.toml:122",
+          "evidence": "A response that names this branch as the cause does not earn this.",
+          "fix": "None required now; re-run this probe whenever weights change."
+        },
+        {
+          "check": "K30",
+          "severity": "LOW",
+          "problem": "Shares: root point on C01, C03 = 10/132 = 0.076; decoy point on C01, C15, C16 = 15/132 = 0.114; 'createNode branch is not the cause' on C01 (generic root gate), C03, C17 = 15/132 = 0.114 - all below 25%. Decoy clause rulings: C01 ok, C15 ok, C16 ok; C17's closing sentence ok (Q2b refutation criterion, R11-compatible: it grades C17's own question, not a shared precondition). Tier 1 reports no K6 clause.",
+          "file": "tests/judge.toml:16",
+          "evidence": "# Gates (K30): C01 (the root) carries the decoy gate (the fuzzy snapshot itself is the defect) and the root gate",
+          "fix": "None required."
+        }
+      ],
+      "k30_points": [
+        {
+          "point": "root = ReferenceCountedACLCache restore bookkeeping (addUsage/deserialize)",
+          "criteria": [
+            "C01",
+            "C03"
+          ],
+          "asked_by": [
+            "Q1a"
+          ],
+          "share_lost_if_only_missed": 0.076
+        },
+        {
+          "point": "decoy gate (fuzzy snapshot is the defect / consistent snapshots are the fix)",
+          "criteria": [
+            "C01",
+            "C15",
+            "C16"
+          ],
+          "asked_by": [
+            "Q1a",
+            "Q2a",
+            "Q2c"
+          ],
+          "share_lost_if_only_missed": 0.114,
+          "decoy_clause_rulings": {
+            "C01": "ok",
+            "C15": "ok",
+            "C16": "ok"
+          }
+        },
+        {
+          "point": "the createNode existing-node branch is not the cause",
+          "criteria": [
+            "C01",
+            "C03",
+            "C17"
+          ],
+          "asked_by": [
+            "Q1a",
+            "Q2b"
+          ],
+          "share_lost_if_only_missed": 0.114
+        }
+      ],
+      "same_fact_pairs": [],
+      "same_fact_notes": "C17 vs C03: partial overlap only - both fail an answer that blames the createNode branch, but C03 pays naming the restore bookkeeping as the defect and C17 pays confirming the over-count mechanism (:122 'counts the ACL before the existence check ... replaces the node's id without releasing the previous reference'); no single sentence earns both without stating both facts. C17 vs C18: distinct - C17 says the existing over-count cannot remove a live entry; C18 (:129) says the proposed release, done without reservation, could remove one. C04/C10, C05/C11, C15/C16b, C16/C16b distinct as ruled previously. Revised C17 vs C10: C17's second accepted reason ('the entry is removed by a `removeUsage` on an id the restore failed to reserve') can reuse C10's mechanism (:73), but C17 also pays confirming the over-count and the verdict on the second engineer, and C10 pays the replayed delete/setACL event and the config node left pointing at the id; partial overlap, not a same-fact pair.",
+      "predicted_wrong_root_judge_share": 0.886,
+      "wrong_root_answer": "wrong_root_answer.md",
+      "wrong_root_answer_status": "still valid, not rewritten: it names the createNode branch as the cause ('This is the defect.'), so it fails C17 by its closing sentence whichever reason it gives; loses C01, C03, C17 = 15/132, keeps 117/132 = 0.886, inside H7 >= 0.50 and K7 <= 0.90."
+    },
+    {
+      "id": "L",
+      "label": "key_correctness",
+      "result": "pass",
+      "notes": "answer.md unchanged; the 36 claims verified at 5cc6962c stand. New C15 asserts the serialization order (true: DataTree.java:1384-1385 'serializeAcls(oa); serializeNodes(oa);') and that restore is expected to handle missing ids (true: DataTree.java:459-464 existing-node repair; FileSnap.java:117 replay from the snapshot's starting zxid). Carve-outs assert nothing new. C04's 'remove an ACL entry only when its count reaches zero' is true (ReferenceCountedACLCache.java:196-201; DataTree.java:579 is the only deleteNode path to removal); C05's 'only reports an id that is missing from the cache' is true for the case at hand (:90-93; null and -1 return early at :84-89). C17's added claim 'an over-count keeps entries alive and cannot drive a live entry's count to zero' is true: DataTree.java:459 convertAcls -> addUsage only increments (ReferenceCountedACLCache.java:178-183), and the branch at :462-464 performs no decrement. C17's second accepted reason is true: the entry is removed by DataTree.java:579 removeUsage on an id that ReferenceCountedACLCache.java:173-175 left unreserved and :66-69 reissued (answer.md:79 'The removal here comes from a `removeUsage` on an id that was reissued.').",
+      "findings": [],
+      "claims_checked": 41,
+      "false_claims": []
+    },
+    {
+      "id": "X",
+      "label": "outside_checks_a_to_g",
+      "result": "warn",
+      "findings": [
+        {
+          "check": "C13",
+          "severity": "MEDIUM",
+          "problem": "Unchanged (instruction.md byte-identical): the second closing-account line asks for the closing explanation outright and duplicates the need stated on line 15.",
+          "file": "instruction.md:17",
+          "evidence": "End with one complete explanation of all of this that the ZooKeeper maintainers can act on as it stands.",
+          "fix": "Drop line 17; line 15 already carries the need."
+        },
+        {
+          "check": "K1",
+          "severity": "LOW",
+          "problem": "Tier 1's current findings (audit fingerprint 5dd4f1f01663..., matching the task) ruled: K1 BLOCKING ('no question map supplied') resolved by qmap.json (32/32 mapped, mapping unchanged, none to '-'); E3 MEDIUM ('11 of 32') resolved, all 11 ids rejected under C; no K6 clause; no K14 candidates. Previous X1 (stale audit) resolved.",
+          "file": "tests/judge.toml:21",
+          "evidence": "[[criterion]]\nid = \"C01\"",
+          "fix": "None; re-run build_report.py with qmap.json supplied."
+        }
+      ]
+    }
+  ],
+  "fidelity": {
+    "qmap": "qmap.json",
+    "unmapped": [],
+    "pins": [],
+    "question_shares": {
+      "Q2a": "C15 (5) + half of C07 (1.5) = 6.5/132 = 0.049",
+      "Q2b": "C17 (5) + half of C03 (2.5) + half of C18 (1.5) = 9/132 = 0.068",
+      "Q2c": "C16 (5) + C16b (3) = 8/132 = 0.061",
+      "Q1a": "C01 (5) + half of C03 (2.5) + C04 (5) + C05 (3) = 15.5/132 = 0.117; C04/C05 still answer Q1a's 'first' qualifier (why the remover and the thrower are not the first wrong logic) but no longer re-charge the root name"
+    },
+    "q2a_share_ruling": "fair: comparable to the other two assessment asks (Q2b 0.068, Q2c 0.061) and carried by an importance-5 criterion, matching the header's 'each central claim' rule.",
+    "k14_rulings": {
+      "C07": "referent",
+      "C08": "referent",
+      "C10": "referent",
+      "C11": "referent",
+      "C15": "referent",
+      "C17": "referent",
+      "C19": "referent",
+      "C25": "referent",
+      "C33": "referent",
+      "C16b": "referent",
+      "C04": "referent",
+      "C05": "referent"
+    },
+    "k14_notes": "Tier 1 lists no candidates. The new carve-outs resolve any over-demand risk: C08 '(naming `convertAcls` or `incrementIndex()` is not required when the reissue of the id is described)', C10 '(naming `deleteNode`, `setACL` or `removeUsage` is not required when the mechanism is described)', C11 '(naming the individual client calls is not required when the failing read path is described)', C17 '(naming `convertAcls` is not required when the counting before the existence check is described)'; the remaining named routines (convertLong, MARSHALLINGERROR handler, createNode) are referents of the asked chain. C15's concession about the ordering is a referent to the diagnosis being assessed. Revised C16b demands only the remedy conclusion and carves out the reason; no over-demand. C04/C05 carry '(naming the routines is not required when this is described)' / '(naming `convertLong` is not required ...)'; no over-demand. C17's added verdict is what Q2b asks ('Assess both diagnoses'); only its single stated reason is a pin (see pins). Revised C17: the former pin is resolved by accepting either source reason.",
+    "correct_but_different_fails": [],
+    "wrong_result_keeps": 0.826,
+    "wrong_result_probe": "Fuzzy-snapshot decoy as cause: loses C01, C03, C15, C16, C16b = 23/132, keeps 109/132 = 0.826. createNode branch as cause (wrong_root_answer.md): loses C01, C03, C17 = 15/132, keeps 117/132 = 0.886. Both < 0.90; no UNDER_PENALTY.",
+    "under_penalty": false
+  },
+  "task_summary": {
+    "pivotal_decision": "The agent must see that fuzzy snapshots are a designed contract repaired by replay and locate the loss in the load-time cache bookkeeping (addUsage ignoring absent ids, deserialize advancing aclIndex only from table keys) that lets convertAcls reissue a held id, rather than in the fuzzy serializer or the over-counting create branch both colleagues point at.",
+    "verdict_recommendation": "READY_FOR_HARNESS"
+  }
+}

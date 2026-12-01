@@ -1,0 +1,454 @@
+{
+  "base_commit_checked": true,
+  "findings": [
+    {
+      "check": "E3",
+      "evidence": "observed: C04: \", so \" cause-and-effect chaining (90%); C05: \", so \" cause-and-effect chaining (90%); C06: \", so \" cause-and-effect chaining (90%); C08: \", so \" cause-and-effect chaining (90%); C16: semicolon joining independent clauses (90%); C22: \", so \" cause-and-effect chaining (90%) (+5 more in stats.non_atomic_ids)",
+      "file": "tests/judge.toml",
+      "fix": "split each into one claim per criterion; a judge scoring a two-fact criterion cannot report which half failed, so the reward signal conflates them. L1.3 rules on each one: a confirmed hit is BLOCKING",
+      "problem": "11 of 32 criteria (34%) assert more than one independently-falsifiable fact (Teresa policy, not a Harbor requirement)",
+      "severity": "MEDIUM"
+    },
+    {
+      "check": "K1",
+      "evidence": "observed: Q2a: Assess both diagnoses ... from the source: the platform team's fuzzy-snapshot di",
+      "file": "tests/judge.toml",
+      "fix": "raise the importance of the criterion that decides this question (its headline result), or move weight to it from criteria that pay twice for one fact",
+      "problem": "question Q2a carries 4.9% of the positive weight (49% of a fair share), so an answer that gets it wrong loses almost nothing",
+      "severity": "MEDIUM"
+    },
+    {
+      "check": "K14",
+      "evidence": "observed: C17: DataTree.createNode, removeUsage",
+      "file": "tests/judge.toml",
+      "fix": "Tier 2 rules each candidate (fidelity.k14_rulings): a specific the answer cannot explain the mechanism without is a referent (reject); one a correct answer could omit is over-demand -> reword to the mechanism with '(naming X is not required)'",
+      "problem": "1 criterion/criteria on EXPLAIN/CHOOSE questions name specifics the instruction never asks for; each may demand more than its question (client item 4)",
+      "severity": "MEDIUM"
+    }
+  ],
+  "l1_stage": "L1.2",
+  "qc_prompt_revision": "2026-10-27/harbor-0.24.0+rewardkit-0.2.x",
+  "repo_source": "cached apache/zookeeper@5cc6962c14b7",
+  "severity_counts": {
+    "BLOCKING": 0,
+    "HIGH": 0,
+    "LOW": 0,
+    "MEDIUM": 3
+  },
+  "stats": {
+    "bounded": {
+      "bounded_sum": false,
+      "split": {
+        "correct_reward": 1.0,
+        "correct_score_judge": 1.0,
+        "correct_score_test_output": 1.0,
+        "p_judge": 1.0,
+        "p_test_output": 1.0,
+        "share_judge": 0.8,
+        "share_test_output": 0.2,
+        "test_output_process_paid": [
+          "displayed_definition",
+          "displayed_definition",
+          "displayed_definition",
+          "displayed_definition",
+          "displayed_definition",
+          "displayed_definition",
+          "displayed_definition",
+          "displayed_definition",
+          "displayed_definition",
+          "displayed_definition",
+          "displayed_definition",
+          "displayed_definition",
+          "displayed_definition",
+          "displayed_definition",
+          "displayed_definition",
+          "displayed_definition",
+          "displayed_definition",
+          "answer_grounded"
+        ],
+        "test_unit_reward": 0.2
+      }
+    },
+    "c": {
+      "answer_leak_tokens": 105,
+      "closing_account_lines": [
+        "Our platform lead will forward your explanation unedited to the ZooKeeper maintainers, who never saw these logs, so it must make the case on its own.",
+        "End with one complete explanation of all of this that the ZooKeeper maintainers can act on as it stands."
+      ],
+      "instruction_artifact_asks": 0,
+      "leak_tokens_in_given_snippet": 0,
+      "paraphrase_containment": 0.0
+    },
+    "c5": {
+      "dead_path_literal_count": 0,
+      "hidden_literal_count": 0
+    },
+    "c6": {
+      "statement_only_criteria": [],
+      "statement_only_share": 0.0,
+      "statement_only_weight": 0.0,
+      "total_positive_weight": 1.0000000000000002
+    },
+    "d2": {
+      "pairs_checked": 8,
+      "pairs_missing_symbol": 0,
+      "pairs_resolved_by_tail": 7,
+      "pairs_total": 8,
+      "pairs_unresolved": 0,
+      "skipped": false
+    },
+    "d3": {
+      "compiled_files_targeted": [
+        "zookeeper-server/src/main/java/org/apache/zookeeper/server/DataTree.java",
+        "zookeeper-server/src/main/java/org/apache/zookeeper/server/FinalRequestProcessor.java",
+        "zookeeper-server/src/main/java/org/apache/zookeeper/server/ReferenceCountedACLCache.java",
+        "zookeeper-server/src/main/java/org/apache/zookeeper/server/ZKDatabase.java",
+        "zookeeper-server/src/main/java/org/apache/zookeeper/server/persistence/FileSnap.java",
+        "zookeeper-server/src/main/java/org/apache/zookeeper/server/persistence/FileTxnSnapLog.java",
+        "zookeeper-server/src/main/java/org/apache/zookeeper/server/quorum/Learner.java"
+      ],
+      "essential_file_count": 7,
+      "judged_files_cited": [
+        "zookeeper-server/src/main/java/org/apache/zookeeper/server/DataTree.java",
+        "zookeeper-server/src/main/java/org/apache/zookeeper/server/ReferenceCountedACLCache.java"
+      ]
+    },
+    "dh": {
+      "behavioural_negative_count": 0,
+      "decoy_vocabulary_hits": 1,
+      "exclusion_criterion_count": 4,
+      "negate_true_count": 0,
+      "penalty_count": 0,
+      "unrefutable_negative_count": 0
+    },
+    "discrimination_static": {
+      "covers": "rubric-side discrimination that is decidable from text: whether positives demand undisclosed tokens, whether any criterion can be lost, and whether negatives name a refutable target",
+      "does_not_cover": "actual scored discrimination. No judge model is invoked, so judge stability, prompt sensitivity, and the real oracle-vs-empty reward gap stay for L1.4 / L1.5. A static pass is NOT an executed pass.",
+      "negated_total": 4,
+      "parrot_criterion_ids": [],
+      "parrot_earnable": 0,
+      "positive_total": 32,
+      "probes": {
+        "negative_names_a_target": {
+          "detail": "4 penalty or decoy-exclusion criteria name a concrete symbol or path a wrong answer could be refuted against",
+          "passed": true
+        },
+        "positive_requires_discovery": {
+          "detail": "0 of 32 positive criteria are earnable by quoting instruction.md",
+          "passed": true
+        },
+        "wrong_answer_can_lose": {
+          "detail": "4 penalty or decoy-exclusion criteria (negative weight, or 'does not attribute it to ...'; negate = true does not count, G7); with none, every answer scores alike",
+          "passed": true
+        }
+      },
+      "probes_passed": 3,
+      "probes_total": 3,
+      "ran": true,
+      "rubric_source": "tests/judge.toml"
+    },
+    "e": {
+      "criteria_count": 32,
+      "exclusion_criteria": 4,
+      "floor_basis": "fixed family floor",
+      "floor_negative": 3,
+      "floor_positive": 10,
+      "integer_judge_weights": 0,
+      "judge_model_overridden_in_test_sh": true,
+      "judge_positive_total": 132,
+      "judge_reads_history": false,
+      "judge_samples": 1,
+      "judge_weight_scale": {
+        "importances": [
+          1,
+          3,
+          5
+        ],
+        "ok": true,
+        "positive_sum": 1.0,
+        "problems": [],
+        "total": 132
+      },
+      "max_criterion_jaccard": 0.0,
+      "negative_count": 0,
+      "negative_count_by_flag": 0,
+      "negative_weight_values": 0,
+      "negative_weight_without_negate": 0,
+      "non_atomic_count": 11,
+      "non_atomic_ids": [
+        {
+          "id": "C04",
+          "signal": "\", so \" cause-and-effect chaining (90%)"
+        },
+        {
+          "id": "C05",
+          "signal": "\", so \" cause-and-effect chaining (90%)"
+        },
+        {
+          "id": "C06",
+          "signal": "\", so \" cause-and-effect chaining (90%)"
+        },
+        {
+          "id": "C08",
+          "signal": "\", so \" cause-and-effect chaining (90%)"
+        },
+        {
+          "id": "C16",
+          "signal": "semicolon joining independent clauses (90%)"
+        },
+        {
+          "id": "C22",
+          "signal": "\", so \" cause-and-effect chaining (90%)"
+        },
+        {
+          "id": "C23",
+          "signal": "\", so \" cause-and-effect chaining (90%)"
+        },
+        {
+          "id": "C25",
+          "signal": "\", so \" cause-and-effect chaining (90%)"
+        },
+        {
+          "id": "C30",
+          "signal": "\", so \" cause-and-effect chaining (90%)"
+        },
+        {
+          "id": "C33",
+          "signal": "\", so \" cause-and-effect chaining (90%)"
+        },
+        {
+          "id": "C35",
+          "signal": "\", so \" cause-and-effect chaining (90%)"
+        }
+      ],
+      "non_atomic_share": 0.3438,
+      "not_self_contained_count": 0,
+      "not_self_contained_ids": [],
+      "positive_count": 32,
+      "process_criteria": [],
+      "rubric_source": "tests/judge.toml"
+    },
+    "e2": {
+      "compiled_positive_share": 0.9804,
+      "compiled_positive_weight": 50.0,
+      "judged_positive_weight": 1.0000000000000002
+    },
+    "e_overlap": {
+      "deterministic_penalty": -5.0,
+      "id_overlap_count": 0,
+      "read_only_share": 0.0,
+      "target_overlap_count": 0
+    },
+    "f": {
+      "blind_criteria": [],
+      "criteria_registered_total": 36,
+      "hardcoded_criteria": [],
+      "integer_test_output_weights": 0,
+      "positive_polarity_patch_checks": [],
+      "rk_calls_explicit": 19,
+      "targets_rows": 17,
+      "test_output_positive_total": 50,
+      "test_output_top_share": 0.1,
+      "test_output_unweighted": [],
+      "test_output_weight_scale": {
+        "importances": [
+          -5,
+          1,
+          3,
+          5
+        ],
+        "ok": true,
+        "positive_sum": 1.0,
+        "problems": [],
+        "total": 50
+      }
+    },
+    "g": {
+      "answer_sources": {
+        "assignments": [
+          "\"\\n\".join(dict.fromkeys(p for p in (_last_step_message(doc), _finish_message(doc)) if p.st",
+          "p.read_text(encoding=\"utf-8\", errors=\"replace\") if p.is_file() else \"\""
+        ],
+        "combined": true,
+        "finish_readers": [
+          "_finish_message"
+        ],
+        "guarded_cascade": true,
+        "join_covers_both": true,
+        "joined": true,
+        "or_chained": false,
+        "readable": true,
+        "reads_finish_message": true,
+        "reads_last_step_message": true,
+        "staged_var": "answer",
+        "step_readers": [
+          "_last_step_message"
+        ]
+      },
+      "exposed_dimensions": [
+        "test_output",
+        "judge"
+      ],
+      "reward_out": {
+        "cleared_before_scoring": false,
+        "grader_exit_propagated": "exec: the grader becomes the process, so its exit code is the verifier's",
+        "reward_out": "/logs/verifier/reward.json",
+        "workspace": "/app"
+      },
+      "rewardkit_baked_in": true,
+      "rewardkit_prefers_local": false,
+      "test_output_has_negative_weight": true
+    },
+    "i": {
+      "base_commit_paths_ambiguous": 0,
+      "base_commit_paths_checked": 1,
+      "base_commit_paths_resolved_by_build": 0,
+      "base_commit_paths_resolved_by_tail": 0,
+      "base_commit_paths_unresolved": 0
+    },
+    "k": {
+      "k1": {
+        "evaluated": true,
+        "share": {
+          "Q1a": 0.1174,
+          "Q1b": 0.1439,
+          "Q2a": 0.0492,
+          "Q2b": 0.0682,
+          "Q2c": 0.0606,
+          "Q3a": 0.0682,
+          "Q3b": 0.1477,
+          "Q3c": 0.0947,
+          "Q4a": 0.1629,
+          "Q4b": 0.0871
+        },
+        "thin_questions": {
+          "Q2a": 0.492
+        },
+        "uncovered": [],
+        "unmapped": []
+      },
+      "k10": {
+        "contradictions": [],
+        "criteria": 32
+      },
+      "k11": {
+        "session_criteria": []
+      },
+      "k12": {
+        "absent": {},
+        "evaluated": true
+      },
+      "k13": {
+        "copies": [],
+        "full_clone": false
+      },
+      "k14": {
+        "candidates": {
+          "C17": [
+            "DataTree.createNode",
+            "removeUsage"
+          ]
+        },
+        "evaluated": true
+      },
+      "k15": {
+        "anthropic": true,
+        "list_trajectory": true,
+        "no_artifacts": true,
+        "openai": true
+      },
+      "k19": {
+        "criteria": 3,
+        "direct_calls": [],
+        "evaluated": true
+      },
+      "k20": {
+        "evaluated": false,
+        "reason": "no --baseline shipped copy given"
+      },
+      "k22": {
+        "evaluated": false,
+        "reason": "no --baseline shipped copy given"
+      },
+      "k2324": {
+        "count_thresholds": {},
+        "evaluated": true,
+        "off_path_displays": []
+      },
+      "k3": {
+        "finish": true,
+        "plain": true
+      },
+      "k30": {
+        "penalties_on_root": [],
+        "points": []
+      },
+      "k31": {
+        "comments_stripped": true,
+        "sentences": []
+      },
+      "k456": {
+        "k4": [],
+        "k5": [],
+        "k6": {}
+      },
+      "k8": {
+        "checked": {},
+        "undetermined": [
+          "python:3.12-bookworm@sha256:5560e9ab8709f459489e5b8aa696eda8a07ef821e14bb122be62d91234bfa98b"
+        ]
+      },
+      "k9": {
+        "python": "3.12"
+      }
+    },
+    "k_client": {
+      "calendar_reads": [],
+      "deleted": [
+        "Jenkinsfile",
+        "Jenkinsfile-PreCommit",
+        "Jenkinsfile-owasp",
+        "Jenkinsfile-s390x",
+        "dev",
+        "git",
+        "github",
+        "tools",
+        "zk-merge-pr.py",
+        "zookeeper-assembly",
+        "zookeeper-compatibility-tests",
+        "zookeeper-contrib",
+        "zookeeper-it",
+        "zookeeper-specifications",
+        "zookeeper-website"
+      ],
+      "graded_and_deleted": [],
+      "grounding": {
+        "all_or_nothing": [],
+        "floors": [],
+        "grounding": [
+          "answer_grounded"
+        ],
+        "parsed": true
+      },
+      "k12_missing_paths": [],
+      "k12_paths_evaluated": true,
+      "order_pins": []
+    },
+    "noop": {
+      "noop_paid_judge": [],
+      "noop_paid_test_output": []
+    },
+    "rewardkit": {
+      "pytest_style_functions": 0,
+      "reward_weight_keys_declared": [
+        "judge",
+        "test_output"
+      ],
+      "uses_criterion_decorator": true
+    }
+  },
+  "task_dir": "/mnt/c/Users/AmanT-GRP1873/Desktop/harness/delivery/8667bae5-e875-4dcf-ba1f-18c966146cb7/task",
+  "task_family": "issue_localization",
+  "task_fingerprint": "5dd4f1f01663368a0fbd130bd47534dc8c274b55a313132b5497713b68331030",
+  "task_uuid": "8667bae5-e875-4dcf-ba1f-18c966146cb7"
+}

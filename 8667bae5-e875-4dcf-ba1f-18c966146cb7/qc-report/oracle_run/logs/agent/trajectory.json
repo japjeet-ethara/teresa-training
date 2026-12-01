@@ -1,0 +1,340 @@
+{
+ "schema_version": "ATIF-v1.2",
+ "steps": [
+  {
+   "step_id": 1,
+   "source": "agent",
+   "message": "",
+   "tool_calls": [
+    {
+     "tool_call_id": "call_1",
+     "function_name": "bash",
+     "arguments": {
+      "command": "grep -n -B 12 -A 82 'public synchronized Long convertAcls(List<ACL> acls) {' zookeeper-server/src/main/java/org/apache/zookeeper/server/ReferenceCountedACLCache.java"
+     }
+    }
+   ],
+   "observation": {
+    "results": [
+     {
+      "source_call_id": "call_1",
+      "content": "20-\n21-    private static final Logger LOG = LoggerFactory.getLogger(ReferenceCountedACLCache.class);\n22-\n23-    final Map<Long, List<ACL>> longKeyMap = new HashMap<>();\n24-\n25-    final Map<List<ACL>, Long> aclKeyMap = new HashMap<>();\n26-\n27-    final Map<Long, AtomicLongWithEquals> referenceCounter = new HashMap<>();\n28-    private static final long OPEN_UNSAFE_ACL_ID = -1L;\n29-\n30-    long aclIndex = 0;\n31-\n32:    public synchronized Long convertAcls(List<ACL> acls) {\n33-        if (acls == null) {\n34-            return OPEN_UNSAFE_ACL_ID;\n35-        }\n36-\n37-\n38-        Long ret = aclKeyMap.get(acls);\n39-        if (ret == null) {\n40-            ret = incrementIndex();\n41-            longKeyMap.put(ret, acls);\n42-            aclKeyMap.put(acls, ret);\n43-        }\n44-\n45-        addUsage(ret);\n46-\n47-        return ret;\n48-    }\n49-\n50-    public synchronized List<ACL> convertLong(Long longVal) {\n51-        if (longVal == null) {\n52-            return null;\n53-        }\n54-        if (longVal == OPEN_UNSAFE_ACL_ID) {\n55-            return ZooDefs.Ids.OPEN_ACL_UNSAFE;\n56-        }\n57-        List<ACL> acls = longKeyMap.get(longVal);\n58-        if (acls == null) {\n59-            LOG.error(\"ERROR: ACL not available for long {}\", longVal);\n60-            throw new RuntimeException(\"Failed to fetch acls for \" + longVal);\n61-        }\n62-        return acls;\n63-    }\n64-\n65-    private long incrementIndex() {\n66-        return ++aclIndex;\n67-    }\n68-\n69-    public void deserialize(InputArchive ia) throws IOException {\n70-        clear();\n71-        int i = ia.readInt(\"map\");\n72-\n73-        LinkedHashMap<Long, List<ACL>> deserializedMap = new LinkedHashMap<>();\n74-\n75-        while (i > 0) {\n76-            Long val = ia.readLong(\"long\");\n77-            List<ACL> aclList = new ArrayList<>();\n78-            Index j = ia.startVector(\"acls\");\n79-            if (j == null) {\n80-                throw new RuntimeException(\"Incorrect format of InputArchive when deserialize DataTree - missing acls\");\n81-            }\n82-            while (!j.done()) {\n83-                ACL acl = new ACL();\n84-                acl.deserialize(ia, \"acl\");\n85-                aclList.add(acl);\n86-                j.incr();\n87-            }\n88-\n89-            deserializedMap.put(val, aclList);\n90-            i--;\n91-        }\n92-\n93-        synchronized (this) {\n94-            for (Map.Entry<Long, List<ACL>> entry : deserializedMap.entrySet()) {\n95-                Long val = entry.getKey();\n96-                List<ACL> aclList = entry.getValue();\n97-                if (aclIndex < val) {\n98-                    aclIndex = val;\n99-                }\n100-\n101-                longKeyMap.put(val, aclList);\n102-                aclKeyMap.put(aclList, val);\n103-                referenceCounter.put(val, new AtomicLongWithEquals(0));\n104-            }\n105-        }\n106-    }\n107-\n108-    public void serialize(OutputArchive oa) throws IOException {\n109-        Map<Long, List<ACL>> clonedLongKeyMap;\n110-        synchronized (this) {\n111-            clonedLongKeyMap = new HashMap<>(longKeyMap);\n112-        }\n113-        oa.writeInt(clonedLongKeyMap.size(), \"map\");\n114-        for (Map.Entry<Long, List<ACL>> val : clonedLongKeyMap.entrySet()) {\n"
+     }
+    ]
+   }
+  },
+  {
+   "step_id": 2,
+   "source": "agent",
+   "message": "",
+   "tool_calls": [
+    {
+     "tool_call_id": "call_2",
+     "function_name": "bash",
+     "arguments": {
+      "command": "grep -n -A 54 'private void clear() {' zookeeper-server/src/main/java/org/apache/zookeeper/server/ReferenceCountedACLCache.java"
+     }
+    }
+   ],
+   "observation": {
+    "results": [
+     {
+      "source_call_id": "call_2",
+      "content": "129:    private void clear() {\n130-        aclKeyMap.clear();\n131-        longKeyMap.clear();\n132-        referenceCounter.clear();\n133-    }\n134-\n135-    public synchronized void addUsage(Long acl) {\n136-        if (acl == OPEN_UNSAFE_ACL_ID) {\n137-            return;\n138-        }\n139-\n140-        if (!longKeyMap.containsKey(acl)) {\n141-            LOG.info(\"Ignoring acl {} as it does not exist in the cache\", acl);\n142-            return;\n143-        }\n144-\n145-        AtomicLong count = referenceCounter.get(acl);\n146-        if (count == null) {\n147-            referenceCounter.put(acl, new AtomicLongWithEquals(1));\n148-        } else {\n149-            count.incrementAndGet();\n150-        }\n151-    }\n152-\n153-    public synchronized void removeUsage(Long acl) {\n154-        if (acl == OPEN_UNSAFE_ACL_ID) {\n155-            return;\n156-        }\n157-\n158-        if (!longKeyMap.containsKey(acl)) {\n159-            LOG.info(\"Ignoring acl {} as it does not exist in the cache\", acl);\n160-            return;\n161-        }\n162-\n163-        long newCount = referenceCounter.get(acl).decrementAndGet();\n164-        if (newCount <= 0) {\n165-            referenceCounter.remove(acl);\n166-            aclKeyMap.remove(longKeyMap.get(acl));\n167-            longKeyMap.remove(acl);\n168-        }\n169-    }\n170-\n171-    public synchronized void purgeUnused() {\n172-        Iterator<Map.Entry<Long, AtomicLongWithEquals>> refCountIter = referenceCounter.entrySet().iterator();\n173-        while (refCountIter.hasNext()) {\n174-            Map.Entry<Long, AtomicLongWithEquals> entry = refCountIter.next();\n175-            if (entry.getValue().get() <= 0) {\n176-                Long acl = entry.getKey();\n177-                aclKeyMap.remove(longKeyMap.get(acl));\n178-                longKeyMap.remove(acl);\n179-                refCountIter.remove();\n180-            }\n181-        }\n182-    }\n183-\n"
+     }
+    ]
+   }
+  },
+  {
+   "step_id": 3,
+   "source": "agent",
+   "message": "",
+   "tool_calls": [
+    {
+     "tool_call_id": "call_3",
+     "function_name": "bash",
+     "arguments": {
+      "command": "grep -n -A 70 'public void serializeAcls(OutputArchive oa) throws IOException {' zookeeper-server/src/main/java/org/apache/zookeeper/server/DataTree.java"
+     }
+    }
+   ],
+   "observation": {
+    "results": [
+     {
+      "source_call_id": "call_3",
+      "content": "1067:    public void serializeAcls(OutputArchive oa) throws IOException {\n1068-        aclCache.serialize(oa);\n1069-    }\n1070-\n1071-    public void serializeNodes(OutputArchive oa) throws IOException {\n1072-        serializeNode(oa, new StringBuilder());\n1073-\n1074-\n1075-        if (root != null) {\n1076-            oa.writeString(\"/\", \"path\");\n1077-        }\n1078-    }\n1079-\n1080-    public void serialize(OutputArchive oa, String tag) throws IOException {\n1081-        serializeAcls(oa);\n1082-        serializeNodes(oa);\n1083-    }\n1084-\n1085-    public void deserialize(InputArchive ia, String tag) throws IOException {\n1086-        aclCache.deserialize(ia);\n1087-        nodes.clear();\n1088-        pTrie.clear();\n1089-        nodeDataSize.set(0);\n1090-        String path = ia.readString(\"path\");\n1091-        while (!\"/\".equals(path)) {\n1092-            DataNode node = new DataNode();\n1093-            ia.readRecord(node, \"node\");\n1094-            nodes.put(path, node);\n1095-            synchronized (node) {\n1096-                aclCache.addUsage(node.acl);\n1097-            }\n1098-            int lastSlash = path.lastIndexOf('/');\n1099-            if (lastSlash == -1) {\n1100-                root = node;\n1101-            } else {\n1102-                String parentPath = path.substring(0, lastSlash);\n1103-                DataNode parent = nodes.get(parentPath);\n1104-                if (parent == null) {\n1105-                    throw new IOException(\n1106-                            \"Invalid Datatree, unable to find parent \" + parentPath + \" of path \" + path);\n1107-                }\n1108-                parent.addChild(path.substring(lastSlash + 1));\n1109-                long owner = node.stat.getEphemeralOwner();\n1110-                EphemeralType ephemeralType = EphemeralType.get(owner);\n1111-                if (ephemeralType == EphemeralType.CONTAINER) {\n1112-                    containers.add(path);\n1113-                } else if (ephemeralType == EphemeralType.TTL) {\n1114-                    ttls.add(path);\n1115-                } else if (owner != 0) {\n1116-                    HashSet<String> list = ephemerals.computeIfAbsent(owner, k -> new HashSet<>());\n1117-                    list.add(path);\n1118-                }\n1119-            }\n1120-            path = ia.readString(\"path\");\n1121-        }\n1122-\n1123-\n1124-        nodes.putWithoutDigest(\"/\", root);\n1125-\n1126-        nodeDataSize.set(approximateDataSize());\n1127-\n1128-        setupQuota();\n1129-\n1130-        aclCache.purgeUnused();\n1131-    }\n1132-\n1133-    public synchronized void dumpWatchesSummary(PrintWriter writer) {\n1134-        writer.print(dataWatches.toString());\n1135-    }\n1136-\n1137-    public synchronized void dumpWatches(PrintWriter writer, boolean byPath) {\n"
+     }
+    ]
+   }
+  },
+  {
+   "step_id": 4,
+   "source": "agent",
+   "message": "",
+   "tool_calls": [
+    {
+     "tool_call_id": "call_4",
+     "function_name": "bash",
+     "arguments": {
+      "command": "grep -n -A 102 'Stat outputStat) throws NoNodeException, NodeExistsException {' zookeeper-server/src/main/java/org/apache/zookeeper/server/DataTree.java"
+     }
+    }
+   ],
+   "observation": {
+    "results": [
+     {
+      "source_call_id": "call_4",
+      "content": "292:    public void createNode(final String path, byte[] data, List<ACL> acl, long ephemeralOwner, int parentCVersion, long zxid, long time, Stat outputStat) throws NoNodeException, NodeExistsException {\n293-        int lastSlash = path.lastIndexOf('/');\n294-        String parentName = path.substring(0, lastSlash);\n295-        String childName = path.substring(lastSlash + 1);\n296-        StatPersisted stat = createStat(zxid, time, ephemeralOwner);\n297-        DataNode parent = nodes.get(parentName);\n298-        if (parent == null) {\n299-            throw new NoNodeException();\n300-        }\n301-        List<ACL> parentAcl;\n302-        synchronized (parent) {\n303-            parentAcl = getACL(parent);\n304-\n305-            Long acls = aclCache.convertAcls(acl);\n306-\n307-            DataNode existingChild = nodes.get(path);\n308-            if (existingChild != null) {\n309-                existingChild.acl = acls;\n310-                throw new NodeExistsException();\n311-            }\n312-\n313-            nodes.preChange(parentName, parent);\n314-            if (parentCVersion == -1) {\n315-                parentCVersion = parent.stat.getCversion();\n316-                parentCVersion++;\n317-            }\n318-\n319-            if (parentCVersion > parent.stat.getCversion()) {\n320-                parent.stat.setCversion(parentCVersion);\n321-                parent.stat.setPzxid(zxid);\n322-            }\n323-            DataNode child = new DataNode(data, acls, stat);\n324-            parent.addChild(childName);\n325-            nodes.postChange(parentName, parent);\n326-            nodeDataSize.addAndGet(getNodeSize(path, child.data));\n327-            nodes.put(path, child);\n328-            EphemeralType ephemeralType = EphemeralType.get(ephemeralOwner);\n329-            if (ephemeralType == EphemeralType.CONTAINER) {\n330-                containers.add(path);\n331-            } else if (ephemeralType == EphemeralType.TTL) {\n332-                ttls.add(path);\n333-                ServerMetrics.getMetrics().TTL_NODE_CREATED_COUNT.add(1);\n334-            } else if (ephemeralOwner != 0) {\n335-                HashSet<String> list = ephemerals.computeIfAbsent(ephemeralOwner, k -> new HashSet<>());\n336-                synchronized (list) {\n337-                    list.add(path);\n338-                }\n339-            }\n340-            if (outputStat != null) {\n341-                child.copyStat(outputStat);\n342-            }\n343-        }\n344-\n345-        if (parentName.startsWith(quotaZookeeper)) {\n346-            boolean isLimitNode = Quotas.limitNode.equals(childName);\n347-            boolean isStatNode = Quotas.statNode.equals(childName);\n348-            if (isLimitNode || isStatNode) {\n349-\n350-                String quotaPrefix = Quotas.trimQuotaPath(parentName);\n351-                if (quotaPrefix.isEmpty()) {\n352-                    LOG.warn(\"Ignoring quota {} node with empty namespace under {}\",\n353-                            isLimitNode ? \"limit\" : \"stat\", parentName);\n354-                } else if (isLimitNode) {\n355-\n356-\n357-                    pTrie.addPath(quotaPrefix);\n358-                } else {\n359-                    updateQuotaForPath(quotaPrefix);\n360-                }\n361-            }\n362-        }\n363-\n364-        String lastPrefix = getMaxPrefixWithQuota(path);\n365-        long bytes = data == null ? 0 : data.length;\n366-\n367-        if (lastPrefix != null) {    \n368-            updateQuotaStat(lastPrefix, bytes, 1);\n369-        }\n370-        updateWriteStat(path, bytes);\n371-        dataWatches.triggerWatch(path, Event.EventType.NodeCreated, zxid, acl);\n372-        childWatches.triggerWatch(parentName.equals(\"\") ? \"/\" : parentName,\n373-            Event.EventType.NodeChildrenChanged, zxid, parentAcl);\n374-    }\n375-\n376-    public void deleteNode(String path, long zxid) throws NoNodeException {\n377-        int lastSlash = path.lastIndexOf('/');\n378-        String parentName = path.substring(0, lastSlash);\n379-        String childName = path.substring(lastSlash + 1);\n380-\n381-        DataNode parent = nodes.get(parentName);\n382-        if (parent == null) {\n383-            throw new NoNodeException();\n384-        }\n385-        synchronized (parent) {\n386-            nodes.preChange(parentName, parent);\n387-            parent.removeChild(childName);\n388-\n389-            if (zxid > parent.stat.getPzxid()) {\n390-                parent.stat.setPzxid(zxid);\n391-            }\n392-            nodes.postChange(parentName, parent);\n393-        }\n394-\n"
+     }
+    ]
+   }
+  },
+  {
+   "step_id": 5,
+   "source": "agent",
+   "message": "",
+   "tool_calls": [
+    {
+     "tool_call_id": "call_5",
+     "function_name": "bash",
+     "arguments": {
+      "command": "grep -n -A 137 'public void deleteNode(String path, long zxid) throws NoNodeException {' zookeeper-server/src/main/java/org/apache/zookeeper/server/DataTree.java"
+     }
+    }
+   ],
+   "observation": {
+    "results": [
+     {
+      "source_call_id": "call_5",
+      "content": "376:    public void deleteNode(String path, long zxid) throws NoNodeException {\n377-        int lastSlash = path.lastIndexOf('/');\n378-        String parentName = path.substring(0, lastSlash);\n379-        String childName = path.substring(lastSlash + 1);\n380-\n381-        DataNode parent = nodes.get(parentName);\n382-        if (parent == null) {\n383-            throw new NoNodeException();\n384-        }\n385-        synchronized (parent) {\n386-            nodes.preChange(parentName, parent);\n387-            parent.removeChild(childName);\n388-\n389-            if (zxid > parent.stat.getPzxid()) {\n390-                parent.stat.setPzxid(zxid);\n391-            }\n392-            nodes.postChange(parentName, parent);\n393-        }\n394-\n395-        DataNode node = nodes.get(path);\n396-        if (node == null) {\n397-            throw new NoNodeException();\n398-        }\n399-        List<ACL> acl;\n400-        nodes.remove(path);\n401-        synchronized (node) {\n402-            acl = getACL(node);\n403-            aclCache.removeUsage(node.acl);\n404-            nodeDataSize.addAndGet(-getNodeSize(path, node.data));\n405-        }\n406-\n407-        List<ACL> parentAcl;\n408-        synchronized (parent) {\n409-            parentAcl = getACL(parent);\n410-            long owner = node.stat.getEphemeralOwner();\n411-            EphemeralType ephemeralType = EphemeralType.get(owner);\n412-            if (ephemeralType == EphemeralType.CONTAINER) {\n413-                containers.remove(path);\n414-            } else if (ephemeralType == EphemeralType.TTL) {\n415-                ttls.remove(path);\n416-                ServerMetrics.getMetrics().TTL_NODE_DELETED_COUNT.add(1);\n417-            } else if (owner != 0) {\n418-                Set<String> nodes = ephemerals.get(owner);\n419-                if (nodes != null) {\n420-                    synchronized (nodes) {\n421-                        nodes.remove(path);\n422-                    }\n423-                }\n424-            }\n425-        }\n426-\n427-        if (parentName.startsWith(quotaZookeeper) && Quotas.limitNode.equals(childName)) {\n428-            String quotaPrefix = Quotas.trimQuotaPath(parentName);\n429-            if (!quotaPrefix.isEmpty()) {\n430-\n431-                pTrie.deletePath(quotaPrefix);\n432-            }\n433-        }\n434-\n435-\n436-        String lastPrefix = getMaxPrefixWithQuota(path);\n437-        if (lastPrefix != null) {\n438-\n439-            long bytes;\n440-            synchronized (node) {\n441-                bytes = (node.data == null ? 0 : -(node.data.length));\n442-            }\n443-            updateQuotaStat(lastPrefix, bytes, -1);\n444-        }\n445-\n446-        updateWriteStat(path, 0L);\n447-\n448-        if (LOG.isTraceEnabled()) {\n449-            ZooTrace.logTraceMessage(\n450-                LOG,\n451-                ZooTrace.EVENT_DELIVERY_TRACE_MASK,\n452-                \"dataWatches.triggerWatch \" + path);\n453-            ZooTrace.logTraceMessage(\n454-                LOG,\n455-                ZooTrace.EVENT_DELIVERY_TRACE_MASK,\n456-                \"childWatches.triggerWatch \" + parentName);\n457-        }\n458-\n459-        WatcherOrBitSet processed = dataWatches.triggerWatch(path, EventType.NodeDeleted, zxid, acl);\n460-        childWatches.triggerWatch(path, EventType.NodeDeleted, zxid, acl, processed);\n461-        childWatches.triggerWatch(\"\".equals(parentName) ? \"/\" : parentName,\n462-            EventType.NodeChildrenChanged, zxid, parentAcl);\n463-    }\n464-\n465-    public Stat setData(String path, byte[] data, int version, long zxid, long time) throws NoNodeException {\n466-        Stat s = new Stat();\n467-        DataNode n = nodes.get(path);\n468-        if (n == null) {\n469-            throw new NoNodeException();\n470-        }\n471-        List<ACL> acl;\n472-        byte[] lastData;\n473-        synchronized (n) {\n474-            acl = getACL(n);\n475-            lastData = n.data;\n476-            nodes.preChange(path, n);\n477-            n.data = data;\n478-            n.stat.setMtime(time);\n479-            n.stat.setMzxid(zxid);\n480-            n.stat.setVersion(version);\n481-            n.copyStat(s);\n482-            nodes.postChange(path, n);\n483-        }\n484-\n485-\n486-        String lastPrefix = getMaxPrefixWithQuota(path);\n487-        long bytesDiff = (data == null ? 0 : data.length) - (lastData == null ? 0 : lastData.length);\n488-\n489-        long dataBytes = data == null ? 0 : data.length;\n490-        if (lastPrefix != null) {\n491-            updateQuotaStat(lastPrefix, bytesDiff, 0);\n492-        }\n493-        nodeDataSize.addAndGet(getNodeSize(path, data) - getNodeSize(path, lastData));\n494-\n495-        updateWriteStat(path, dataBytes);\n496-        dataWatches.triggerWatch(path, EventType.NodeDataChanged, zxid, acl);\n497-        return s;\n498-    }\n499-\n500-    public String getMaxPrefixWithQuota(String path) {\n501-\n502-        String lastPrefix = pTrie.findMaxPrefix(path);\n503-\n504-        if (rootZookeeper.equals(lastPrefix) || lastPrefix.isEmpty()) {\n505-            return null;\n506-        } else {\n507-            return lastPrefix;\n508-        }\n509-    }\n510-\n511-    public void addWatch(String basePath, Watcher watcher, int mode) {\n512-        WatcherMode watcherMode = WatcherMode.fromZooDef(mode);\n513-        dataWatches.addWatch(basePath, watcher, watcherMode);\n"
+     }
+    ]
+   }
+  },
+  {
+   "step_id": 6,
+   "source": "agent",
+   "message": "",
+   "tool_calls": [
+    {
+     "tool_call_id": "call_6",
+     "function_name": "bash",
+     "arguments": {
+      "command": "grep -n -A 37 'public Stat setACL(String path, List<ACL> acl, int version) throws NoNodeException {' zookeeper-server/src/main/java/org/apache/zookeeper/server/DataTree.java"
+     }
+    }
+   ],
+   "observation": {
+    "results": [
+     {
+      "source_call_id": "call_6",
+      "content": "587:    public Stat setACL(String path, List<ACL> acl, int version) throws NoNodeException {\n588-        DataNode n = nodes.get(path);\n589-        if (n == null) {\n590-            throw new NoNodeException();\n591-        }\n592-        synchronized (n) {\n593-            Stat stat = new Stat();\n594-            aclCache.removeUsage(n.acl);\n595-            nodes.preChange(path, n);\n596-            n.stat.setAversion(version);\n597-            n.acl = aclCache.convertAcls(acl);\n598-            n.copyStat(stat);\n599-            nodes.postChange(path, n);\n600-            return stat;\n601-        }\n602-    }\n603-\n604-    public List<ACL> getACL(String path, Stat stat) throws NoNodeException {\n605-        DataNode n = nodes.get(path);\n606-        if (n == null) {\n607-            throw new NoNodeException();\n608-        }\n609-        synchronized (n) {\n610-            if (stat != null) {\n611-                n.copyStat(stat);\n612-            }\n613-            return new ArrayList<>(aclCache.convertLong(n.acl));\n614-        }\n615-    }\n616-\n617-    public List<ACL> getACL(DataNode node) {\n618-        synchronized (node) {\n619-            return aclCache.convertLong(node.acl);\n620-        }\n621-    }\n622-\n623-    public int aclCacheSize() {\n624-        return aclCache.size();\n"
+     }
+    ]
+   }
+  },
+  {
+   "step_id": 7,
+   "source": "agent",
+   "message": "",
+   "tool_calls": [
+    {
+     "tool_call_id": "call_7",
+     "function_name": "bash",
+     "arguments": {
+      "command": "grep -n -B 4 -A 8 'Snapshot Thread' zookeeper-server/src/main/java/org/apache/zookeeper/server/SyncRequestProcessor.java"
+     }
+    }
+   ],
+   "observation": {
+    "results": [
+     {
+      "source_call_id": "call_7",
+      "content": "122-\n123-                        if (!snapThreadMutex.tryAcquire()) {\n124-                            LOG.warn(\"Too busy to snap, skipping\");\n125-                        } else {\n126:                            new ZooKeeperThread(\"Snapshot Thread\") {\n127-                                public void run() {\n128-                                    try {\n129-                                        zks.takeSnapshot();\n130-                                    } catch (Exception e) {\n131-                                        LOG.warn(\"Unexpected exception\", e);\n132-                                    } finally {\n133-                                        snapThreadMutex.release();\n134-                                    }\n"
+     }
+    ]
+   }
+  },
+  {
+   "step_id": 8,
+   "source": "agent",
+   "message": "",
+   "tool_calls": [
+    {
+     "tool_call_id": "call_8",
+     "function_name": "bash",
+     "arguments": {
+      "command": "grep -n -B 3 -A 2 'getZKDatabase().serializeSnapshot(oa);' zookeeper-server/src/main/java/org/apache/zookeeper/server/quorum/LearnerHandler.java"
+     }
+    }
+   ],
+   "observation": {
+    "results": [
+     {
+      "source_call_id": "call_8",
+      "content": "498-                        syncThrottler.getSyncInProgress(),\n499-                        exemptFromThrottle ? \"exempt\" : \"not exempt\");\n500-\n501:                    learnerMaster.getZKDatabase().serializeSnapshot(oa);\n502-                    oa.writeString(\"BenWasHere\", \"signature\");\n503-                    bufferedOutput.flush();\n"
+     }
+    ]
+   }
+  },
+  {
+   "step_id": 9,
+   "source": "agent",
+   "message": "",
+   "tool_calls": [
+    {
+     "tool_call_id": "call_9",
+     "function_name": "bash",
+     "arguments": {
+      "command": "grep -n -A 75 'public long deserialize(DataTree dt, Map<Long, Integer> sessions) throws IOException {' zookeeper-server/src/main/java/org/apache/zookeeper/server/persistence/FileSnap.java"
+     }
+    }
+   ],
+   "observation": {
+    "results": [
+     {
+      "source_call_id": "call_9",
+      "content": "41:    public long deserialize(DataTree dt, Map<Long, Integer> sessions) throws IOException {\n42-\n43-        List<File> snapList = findNValidSnapshots(100);\n44-        if (snapList.size() == 0) {\n45-            return -1L;\n46-        }\n47-        File snap = null;\n48-        long snapZxid = -1;\n49-        boolean foundValid = false;\n50-        for (int i = 0, snapListSize = snapList.size(); i < snapListSize; i++) {\n51-            snap = snapList.get(i);\n52-            LOG.info(\"Reading snapshot {}\", snap);\n53-            snapZxid = Util.getZxidFromName(snap.getName(), SNAPSHOT_FILE_PREFIX);\n54-            try (CheckedInputStream snapIS = SnapStream.getInputStream(snap)) {\n55-                InputArchive ia = BinaryInputArchive.getArchive(snapIS);\n56-                deserialize(dt, sessions, ia);\n57-                SnapStream.checkSealIntegrity(snapIS, ia);\n58-\n59-                if (dt.deserializeZxidDigest(ia, snapZxid)) {\n60-                    SnapStream.checkSealIntegrity(snapIS, ia);\n61-                }\n62-\n63-\n64-                if (dt.deserializeLastProcessedZxid(ia)) {\n65-                    SnapStream.checkSealIntegrity(snapIS, ia);\n66-                }\n67-\n68-                foundValid = true;\n69-                break;\n70-            } catch (IOException e) {\n71-                LOG.warn(\"problem reading snap file {}\", snap, e);\n72-            }\n73-        }\n74-        if (!foundValid) {\n75-            throw new IOException(\"Not able to find valid snapshots in \" + snapDir);\n76-        }\n77-        dt.lastProcessedZxid = snapZxid;\n78-        lastSnapshotInfo = new SnapshotInfo(dt.lastProcessedZxid, snap.lastModified() / 1000);\n79-\n80-        if (dt.getDigestFromLoadedSnapshot() != null) {\n81-            dt.compareSnapshotDigests(dt.lastProcessedZxid);\n82-        }\n83-        return dt.lastProcessedZxid;\n84-    }\n85-\n86-    public static void deserialize(DataTree dt, Map<Long, Integer> sessions, InputArchive ia) throws IOException {\n87-        FileHeader header = new FileHeader();\n88-        header.deserialize(ia, \"fileheader\");\n89-        if (header.getMagic() != SNAP_MAGIC) {\n90-            throw new IOException(\"mismatching magic headers \" + header.getMagic() + \" !=  \" + FileSnap.SNAP_MAGIC);\n91-        }\n92-        SerializeUtils.deserializeSnapshot(dt, ia, sessions);\n93-    }\n94-\n95-    public File findMostRecentSnapshot() {\n96-        List<File> files = findNValidSnapshots(1);\n97-        if (files.size() == 0) {\n98-            return null;\n99-        }\n100-        return files.get(0);\n101-    }\n102-\n103-    protected List<File> findNValidSnapshots(int n) {\n104-        List<File> files = Util.sortDataDir(snapDir.listFiles(), SNAPSHOT_FILE_PREFIX, false);\n105-        int count = 0;\n106-        List<File> list = new ArrayList<>();\n107-        for (File f : files) {\n108-\n109-            try {\n110-                if (SnapStream.isValidSnapshot(f)) {\n111-                    list.add(f);\n112-                    count++;\n113-                    if (count == n) {\n114-                        break;\n115-                    }\n116-                }\n"
+     }
+    ]
+   }
+  },
+  {
+   "step_id": 10,
+   "source": "agent",
+   "message": "",
+   "tool_calls": [
+    {
+     "tool_call_id": "call_10",
+     "function_name": "bash",
+     "arguments": {
+      "command": "grep -n -A 129 'public long fastForwardFromEdits(' zookeeper-server/src/main/java/org/apache/zookeeper/server/persistence/FileTxnSnapLog.java"
+     }
+    }
+   ],
+   "observation": {
+    "results": [
+     {
+      "source_call_id": "call_10",
+      "content": "233:    public long fastForwardFromEdits(\n234-        DataTree dt,\n235-        Map<Long, Integer> sessions,\n236-        PlayBackListener listener) throws IOException {\n237-        TxnIterator itr = txnLog.read(dt.lastProcessedZxid + 1);\n238-        long highestZxid = dt.lastProcessedZxid;\n239-        TxnHeader hdr;\n240-        int txnLoaded = 0;\n241-        long startTime = Time.currentElapsedTime();\n242-        try {\n243-            while (true) {\n244-\n245-\n246-                hdr = itr.getHeader();\n247-                if (hdr == null) {\n248-\n249-                    return dt.lastProcessedZxid;\n250-                }\n251-                if (hdr.getZxid() < highestZxid && highestZxid != 0) {\n252-                    LOG.error(\"{}(highestZxid) > {}(next log) for type {}\", highestZxid, hdr.getZxid(), hdr.getType());\n253-                } else {\n254-                    highestZxid = hdr.getZxid();\n255-                }\n256-                try {\n257-                    processTransaction(hdr, dt, sessions, itr.getTxn());\n258-                    dt.compareDigest(hdr, itr.getTxn(), itr.getDigest());\n259-                    txnLoaded++;\n260-                } catch (KeeperException.NoNodeException e) {\n261-                    throw new IOException(\"Failed to process transaction type: \"\n262-                                          + hdr.getType()\n263-                                          + \" error: \"\n264-                                          + e.getMessage(),\n265-                                          e);\n266-                }\n267-                listener.onTxnLoaded(hdr, itr.getTxn(), itr.getDigest());\n268-                if (!itr.next()) {\n269-                    break;\n270-                }\n271-            }\n272-        } finally {\n273-            if (itr != null) {\n274-                itr.close();\n275-            }\n276-        }\n277-\n278-        long loadTime = Time.currentElapsedTime() - startTime;\n279-        LOG.info(\"{} txns loaded in {} ms\", txnLoaded, loadTime);\n280-        ServerMetrics.getMetrics().STARTUP_TXNS_LOADED.add(txnLoaded);\n281-        ServerMetrics.getMetrics().STARTUP_TXNS_LOAD_TIME.add(loadTime);\n282-\n283-        return highestZxid;\n284-    }\n285-\n286-    public TxnIterator readTxnLog(long zxid) throws IOException {\n287-        return readTxnLog(zxid, true);\n288-    }\n289-\n290-    public TxnIterator readTxnLog(long zxid, boolean fastForward) throws IOException {\n291-        FileTxnLog txnLog = new FileTxnLog(dataDir);\n292-        return txnLog.read(zxid, fastForward);\n293-    }\n294-\n295-    public void processTransaction(\n296-        TxnHeader hdr,\n297-        DataTree dt,\n298-        Map<Long, Integer> sessions,\n299-        Record txn) throws KeeperException.NoNodeException {\n300-        ProcessTxnResult rc;\n301-        switch (hdr.getType()) {\n302-        case OpCode.createSession:\n303-            sessions.put(hdr.getClientId(), ((CreateSessionTxn) txn).getTimeOut());\n304-            if (LOG.isTraceEnabled()) {\n305-                ZooTrace.logTraceMessage(\n306-                    LOG,\n307-                    ZooTrace.SESSION_TRACE_MASK,\n308-                    \"playLog --- create session in log: 0x\" + Long.toHexString(hdr.getClientId())\n309-                    + \" with timeout: \" + ((CreateSessionTxn) txn).getTimeOut());\n310-            }\n311-\n312-            rc = dt.processTxn(hdr, txn);\n313-            break;\n314-        case OpCode.closeSession:\n315-            sessions.remove(hdr.getClientId());\n316-            if (LOG.isTraceEnabled()) {\n317-                ZooTrace.logTraceMessage(\n318-                    LOG,\n319-                    ZooTrace.SESSION_TRACE_MASK,\n320-                    \"playLog --- close session in log: 0x\" + Long.toHexString(hdr.getClientId()));\n321-            }\n322-            rc = dt.processTxn(hdr, txn);\n323-            break;\n324-        default:\n325-            rc = dt.processTxn(hdr, txn);\n326-        }\n327-\n328-        if (rc.err != Code.OK.intValue()) {\n329-            LOG.debug(\"Ignoring processTxn failure hdr: {}, error: {}, path: {}\", hdr.getType(), rc.err, rc.path);\n330-        }\n331-    }\n332-\n333-    public long getLastLoggedZxid() {\n334-        FileTxnLog txnLog = new FileTxnLog(dataDir);\n335-        return txnLog.getLastLoggedZxid();\n336-    }\n337-\n338-    public File save(\n339-        DataTree dataTree,\n340-        ConcurrentHashMap<Long, Integer> sessionsWithTimeouts,\n341-        boolean syncSnap) throws IOException {\n342-        long lastZxid = dataTree.lastProcessedZxid;\n343-        File snapshotFile = new File(snapDir, Util.makeSnapshotName(lastZxid));\n344-        LOG.info(\"Snapshotting: 0x{} to {}\", Long.toHexString(lastZxid), snapshotFile);\n345-        try {\n346-            snapLog.serialize(dataTree, sessionsWithTimeouts, snapshotFile, syncSnap);\n347-            return snapshotFile;\n348-        } catch (IOException e) {\n349-            if (snapshotFile.length() == 0) {\n350-\n351-                if (snapshotFile.delete()) {\n352-                    LOG.info(\"Deleted empty snapshot file: {}\", snapshotFile.getAbsolutePath());\n353-                } else {\n354-                    LOG.warn(\"Could not delete empty snapshot file: {}\", snapshotFile.getAbsolutePath());\n355-                }\n356-            } else {\n357-\n358-            }\n359-            throw e;\n360-        }\n361-    }\n362-\n"
+     }
+    ]
+   }
+  },
+  {
+   "step_id": 11,
+   "source": "agent",
+   "message": "",
+   "tool_calls": [
+    {
+     "tool_call_id": "call_11",
+     "function_name": "bash",
+     "arguments": {
+      "command": "grep -n -A 34 'protected void syncWithLeader(long newLeaderZxid) throws Exception {' zookeeper-server/src/main/java/org/apache/zookeeper/server/quorum/Learner.java"
+     }
+    }
+   ],
+   "observation": {
+    "results": [
+     {
+      "source_call_id": "call_11",
+      "content": "455:    protected void syncWithLeader(long newLeaderZxid) throws Exception {\n456-        QuorumPacket ack = new QuorumPacket(Leader.ACK, 0, null, null);\n457-        QuorumPacket qp = new QuorumPacket();\n458-        long newEpoch = ZxidUtils.getEpochFromZxid(newLeaderZxid);\n459-\n460-        QuorumVerifier newLeaderQV = null;\n461-\n462-        boolean snapshotNeeded = true;\n463-        boolean syncSnapshot = false;\n464-        readPacket(qp);\n465-        Deque<Long> packetsCommitted = new ArrayDeque<>();\n466-        Deque<PacketInFlight> packetsNotLogged = new ArrayDeque<>();\n467-\n468-        synchronized (zk) {\n469-            if (qp.getType() == Leader.DIFF) {\n470-                LOG.info(\"Getting a diff from the leader 0x{}\", Long.toHexString(qp.getZxid()));\n471-                self.setSyncMode(QuorumPeer.SyncMode.DIFF);\n472-                if (zk.shouldForceWriteInitialSnapshotAfterLeaderElection()) {\n473-                    LOG.info(\"Forcing a snapshot write as part of upgrading from an older Zookeeper. This should only happen while upgrading.\");\n474-                    snapshotNeeded = true;\n475-                    syncSnapshot = true;\n476-                } else {\n477-                    snapshotNeeded = false;\n478-                }\n479-            } else if (qp.getType() == Leader.SNAP) {\n480-                self.setSyncMode(QuorumPeer.SyncMode.SNAP);\n481-                LOG.info(\"Getting a snapshot from leader 0x{}\", Long.toHexString(qp.getZxid()));\n482-\n483-\n484-                zk.getZKDatabase().deserializeSnapshot(leaderIs);\n485-\n486-                if (!self.isReconfigEnabled()) {\n487-                    LOG.debug(\"Reset config node content from local config after deserialization of snapshot.\");\n488-                    zk.getZKDatabase().initConfigInZKDatabase(self.getQuorumVerifier());\n489-                }\n"
+     }
+    ]
+   }
+  },
+  {
+   "step_id": 12,
+   "source": "agent",
+   "message": "",
+   "tool_calls": [
+    {
+     "tool_call_id": "call_12",
+     "function_name": "bash",
+     "arguments": {
+      "command": "grep -n -A 6 -E 'public void clear\\(\\) \\{|public List<ACL> aclForNode\\(DataNode n\\)|public void deserializeSnapshot\\(InputArchive ia\\)' zookeeper-server/src/main/java/org/apache/zookeeper/server/ZKDatabase.java"
+     }
+    }
+   ],
+   "observation": {
+    "results": [
+     {
+      "source_call_id": "call_12",
+      "content": "124:    public void clear() {\n125-\n126-        dataTree.shutdownWatcher();\n127-        dataTree = createDataTree();\n128-        sessionsWithTimeouts.clear();\n129-        WriteLock lock = logLock.writeLock();\n130-        try {\n--\n316:    public List<ACL> aclForNode(DataNode n) {\n317-        return dataTree.getACL(n);\n318-    }\n319-\n320-    public void removeCnxn(ServerCnxn cnxn) {\n321-        dataTree.removeCnxn(cnxn);\n322-    }\n--\n407:    public void deserializeSnapshot(InputArchive ia) throws IOException {\n408-        clear();\n409-        SerializeUtils.deserializeSnapshot(getDataTree(), ia, getSessionWithTimeOuts());\n410-        initialized = true;\n411-    }\n412-\n413-    public void deserializeSnapshot(final InputArchive ia, final CheckedInputStream is) throws IOException {\n"
+     }
+    ]
+   }
+  },
+  {
+   "step_id": 13,
+   "source": "agent",
+   "message": "",
+   "tool_calls": [
+    {
+     "tool_call_id": "call_13",
+     "function_name": "bash",
+     "arguments": {
+      "command": "grep -n -A 16 'public long restoreFromSnapshot(final InputStream inputStream) throws IOException {' zookeeper-server/src/main/java/org/apache/zookeeper/server/ZooKeeperServer.java"
+     }
+    }
+   ],
+   "observation": {
+    "results": [
+     {
+      "source_call_id": "call_13",
+      "content": "468:    public long restoreFromSnapshot(final InputStream inputStream) throws IOException {\n469-        if (inputStream == null) {\n470-            throw new IllegalArgumentException(\"InputStream can not be null when restoring from snapshot\");\n471-        }\n472-\n473-        long start = Time.currentElapsedTime();\n474-        LOG.info(\"Before restore database. lastProcessedZxid={}, nodeCount={}\uff0csessionCount={}\",\n475-            getZKDatabase().getDataTreeLastProcessedZxid(),\n476-            getZKDatabase().dataTree.getNodeCount(),\n477-            getZKDatabase().getSessionCount());\n478-\n479-\n480-        final ZKDatabase newZKDatabase = new ZKDatabase(this.txnLogFactory);\n481-        final CheckedInputStream cis = new CheckedInputStream(new BufferedInputStream(inputStream), new Adler32());\n482-        final InputArchive ia = BinaryInputArchive.getArchive(cis);\n483-        newZKDatabase.deserializeSnapshot(ia, cis);\n484-        LOG.info(\"Restored to a new database. lastProcessedZxid={}, nodeCount={}, sessionCount={}\",\n"
+     }
+    ]
+   }
+  },
+  {
+   "step_id": 14,
+   "source": "agent",
+   "message": "",
+   "tool_calls": [
+    {
+     "tool_call_id": "call_14",
+     "function_name": "bash",
+     "arguments": {
+      "command": "grep -n -A 12 'public void checkACL(ServerCnxn cnxn, List<ACL> acl, int perm' zookeeper-server/src/main/java/org/apache/zookeeper/server/ZooKeeperServer.java"
+     }
+    }
+   ],
+   "observation": {
+    "results": [
+     {
+      "source_call_id": "call_14",
+      "content": "1826:    public void checkACL(ServerCnxn cnxn, List<ACL> acl, int perm, List<Id> ids, String path, List<ACL> setAcls) throws KeeperException.NoAuthException {\n1827-        if (skipACL) {\n1828-            return;\n1829-        }\n1830-\n1831-        LOG.debug(\"Permission requested: {} \", perm);\n1832-        LOG.debug(\"ACLs for node: {}\", acl);\n1833-        LOG.debug(\"Client credentials: {}\", ids);\n1834-\n1835-        if (acl == null || acl.size() == 0) {\n1836-            return;\n1837-        }\n1838-        for (Id authId : ids) {\n"
+     }
+    ]
+   }
+  },
+  {
+   "step_id": 15,
+   "source": "agent",
+   "message": "",
+   "tool_calls": [
+    {
+     "tool_call_id": "call_15",
+     "function_name": "bash",
+     "arguments": {
+      "command": "grep -n -A 12 -E 'private ProcessTxnResult applyRequest\\(Request request\\)|private Record handleGetDataRequest\\(|case OpCode.exists: \\{|\\} catch \\(Exception e\\) \\{' zookeeper-server/src/main/java/org/apache/zookeeper/server/FinalRequestProcessor.java"
+     }
+    }
+   ],
+   "observation": {
+    "results": [
+     {
+      "source_call_id": "call_15",
+      "content": "84:    private ProcessTxnResult applyRequest(Request request) {\n85-        ProcessTxnResult rc = zks.processTxn(request);\n86-\n87-        if (request.type == OpCode.closeSession && connClosedByClient(request)) {\n88-\n89-            if (closeSession(zks.serverCnxnFactory, request.sessionId)\n90-                || closeSession(zks.secureServerCnxnFactory, request.sessionId)) {\n91-                return rc;\n92-            }\n93-        }\n94-\n95-        if (request.getHdr() != null) {\n96-\n--\n351:            case OpCode.exists: {\n352-                lastOp = \"EXIS\";\n353-                incrementOpCount(ServerMetrics.getMetrics().OP_COUNT_EXISTS);\n354-                ExistsRequest existsRequest = request.readRequestRecord(ExistsRequest::new);\n355-                path = existsRequest.getPath();\n356-                if (path.indexOf('\\0') != -1) {\n357-                    throw new KeeperException.BadArgumentsException();\n358-                }\n359-                DataNode n = zks.getZKDatabase().getNode(path);\n360-                if (n != null) {\n361-                    zks.checkACL(\n362-                        request.cnxn,\n363-                        zks.getZKDatabase().aclForNode(n),\n--\n575:        } catch (Exception e) {\n576-\n577-\n578-            LOG.error(\"Failed to process {}\", request, e);\n579-            String digest = request.requestDigest();\n580-            LOG.error(\"Dumping request buffer for request type {}: 0x{}\", Request.op2String(request.type), digest);\n581-            err = Code.MARSHALLINGERROR;\n582-        }\n583-\n584-        ReplyHeader hdr = new ReplyHeader(request.cxid, lastZxid, err.intValue());\n585-\n586-        updateStats(request, lastOp, lastZxid);\n587-\n--\n647:    private Record handleGetDataRequest(Record request, ServerCnxn cnxn, List<Id> authInfo) throws KeeperException, IOException {\n648-        GetDataRequest getDataRequest = (GetDataRequest) request;\n649-        String path = getDataRequest.getPath();\n650-        DataNode n = zks.getZKDatabase().getNode(path);\n651-        if (n == null) {\n652-            throw new KeeperException.NoNodeException();\n653-        }\n654-        zks.checkACL(cnxn, zks.getZKDatabase().aclForNode(n), ZooDefs.Perms.READ, authInfo, path, null);\n655-        Stat stat = new Stat();\n656-        byte[] b = zks.getZKDatabase().getData(path, stat, getDataRequest.getWatch() ? cnxn : null);\n657-        return new GetDataResponse(b, stat);\n658-    }\n659-\n"
+     }
+    ]
+   }
+  },
+  {
+   "step_id": 16,
+   "source": "agent",
+   "message": "# zk-2's lost tenant ACL: the restored ACL cache does not reserve the ids its own tree still uses\n\n## 1. Where it originates: the root routine\n\nThe defect is in the ACL cache's restore bookkeeping, in `ReferenceCountedACLCache.addUsage` (`zookeeper-server/src/main/java/org/apache/zookeeper/server/ReferenceCountedACLCache.java`). It works together with `ReferenceCountedACLCache.deserialize` in the same file.\n\nEach server keeps its own `ReferenceCountedACLCache`. It maps a numeric ACL id to an ACL list (`longKeyMap`, `aclKeyMap`), keeps a reference count per id (`referenceCounter`), and hands out new ids from the counter `aclIndex`. In `convertAcls`, an unknown ACL gets `incrementIndex()`, which is `++aclIndex`. A `DataNode` stores only the numeric id (`node.acl`). The ids are local to the server's own cache: the same ACL usually has different ids on different servers and across restarts.\n\nLoading a snapshot goes through `DataTree.deserialize`:\n\n1. `aclCache.deserialize(ia)` reads the ACL table that was written into the snapshot. It raises `aclIndex` only to the highest key present in that table (`if (aclIndex < val) aclIndex = val;`).\n2. For every node it reads, it calls `aclCache.addUsage(node.acl)`. When the node's id is not in the deserialized table, `addUsage` logs \"Ignoring acl ... as it does not exist in the cache\" and returns. It neither counts the id nor reserves it: `aclIndex` stays below an id that a live node in the restored tree still holds.\n3. It calls `aclCache.purgeUnused()`, which drops table entries that no loaded node counted.\n\nSo after the load, `aclIndex` can be lower than ids that loaded nodes still reference. The next `convertAcls` for an unknown ACL, during replay or later, can hand one of those ids to a different ACL. That is the first wrong state, and everything else follows from it. The routines that later throw (`convertLong`) or remove the entry (`removeUsage`) do exactly what they are designed to do with the state they are given.\n\n## 2. Why a loaded node can hold an id that is not in the table\n\nSnapshots are fuzzy.\n- `DataTree.serialize` writes `serializeAcls(oa)` (the cache's `serialize`, copied from `longKeyMap`) and only then `serializeNodes(oa)`.\n- The snapshot is taken while transactions keep being applied: `SyncRequestProcessor` runs `zks.takeSnapshot()` on a separate \"Snapshot Thread\", and `LearnerHandler` streams `serializeSnapshot(oa)` of the live leader tree to a learner.\n- So an ACL interned after the table was written, by a node created or re-created inside the window, shows up only as an id on a node.\n- `FileSnap.deserialize` sets `dt.lastProcessedZxid` to the zxid in the snapshot's name, the zxid at the start, and `FileTxnSnapLog.fastForwardFromEdits` replays every transaction after it.\n\nThis is the designed contract: the transactions of the window are replayed on top, and `DataTree.createNode` repairs a node that already exists by giving it the id interned from the transaction's ACL (`existingChild.acl = acls` before `NodeExistsException`).\n\nThe table's highest key can also lag the counter for another reason. Ids freed before the snapshot (`removeUsage` deletes the entry when the count reaches zero) leave gaps. The live server keeps counting from its real `aclIndex`, while the restored cache counts from the highest surviving key.\n\n## 3. The chain on zk-2\n\nA minimal sequence of the kind the onboarding job produces. The ids are zk-2's own.\n\n- **Before the snapshot.** Tenant node `t-0390` has ACL P (id 1). A tenant node with ACL G got id 2 and was deleted, which freed id 2. Now `aclIndex` is 2 and the table is {1: P}.\n- **Snapshot starts.** The ACL table is written as {1: P}.\n- **Inside the window** (applied on the live server, before the nodes are written):\n  - a node `/x` is created with ACL O and gets id 3;\n  - the config node `t-0417/config` is created with ACL T and gets id 4;\n  - `t-0390` is deleted, which frees id 1;\n  - `t-0390` is re-created with ACL O and shares id 3.\n- **Nodes are written.** The tree has `/x`=3, `config`=4, `t-0390`=3. None of these ids is in the table.\n- **Restore.** `deserialize` gives a table of {1: P} and `aclIndex` 1. `addUsage(3)` and `addUsage(4)` are ignored. `purgeUnused` drops id 1. The cache is now empty, with `aclIndex` 1.\n- **Replay.**\n  1. `create /x (O)` \u2192 `convertAcls(O)` interns O as new id 2. `/x` exists, so its id becomes 2.\n  2. `create config (T)` \u2192 T becomes new id 3, and `config` now has id 3. But `t-0390` still holds its stale id 3, which now means T, another tenant's ACL.\n  3. `delete t-0390` \u2192 `deleteNode` calls `getACL(node)`, which resolves id 3 to T without error and uses it to filter the delete's watch events. It then calls `aclCache.removeUsage(3)`. T's count drops to zero, and `removeUsage` removes id 3 from all three maps. `config` still points at id 3.\n  4. `create t-0390 (O)` \u2192 reuses id 2.\n- **Result.** zk-2's `config` node references id 3, which no longer exists.\n\nEvery read on zk-2 that checks this node's ACL fails:\n- the calls are `exists`, `getData` (`handleGetDataRequest`), `getACL` and `getChildren`/`getChildren2` in `FinalRequestProcessor`;\n- each calls `zks.checkACL(..., zks.getZKDatabase().aclForNode(n), ...)`, which goes through `ZKDatabase.aclForNode`, then `DataTree.getACL(DataNode)`, then `ReferenceCountedACLCache.convertLong`;\n- `convertLong` logs \"ERROR: ACL not available for long 3\" and throws `RuntimeException(\"Failed to fetch acls for 3\")`;\n- `processRequest` catches it in `catch (Exception e)` and answers `Code.MARSHALLINGERROR`. That is the marshalling error the clients see.\n\nWhy it is this narrow:\n- **Only zk-2.** The other servers built their caches live, with their own ids, and never loaded this snapshot.\n- **Only this node.** Only a node whose id was reissued and then freed again is affected. Other nodes were repaired by their own create replay or never held a stale id.\n- **Not on a laptop.** It needs ACL churn inside a snapshot window, plus a restart or snapshot sync that loads that snapshot.\n\nTwo more details:\n- **Wrong ACL in between.** Between steps 2 and 3, `t-0390` resolved to tenant T's ACL on zk-2, and its watch filtering used it. A reissued id silently binds a node to an unrelated ACL before it disappears.\n- **Other triggers.** A replayed `setACL` on a stale holder does the same damage. `DataTree.setACL` first calls `removeUsage(n.acl)` on the reissued id, then interns its own ACL.\n\n## 4. Assessing the two diagnoses and the remedy\n\n### The platform team: \"the snapshot is fuzzy, so make snapshots consistent\"\n\n- **The part that is right.** `DataTree.serialize` really does write the ACL table before the nodes while writes continue, and the restored tree really does reference ids that are missing from the table. Reading `serialize` confirms that.\n- **Why it is not the defect.** Fuzziness is the designed contract, not the defect. The design repairs such nodes during replay, through `createNode`'s existing-node branch, and that works whenever the repairing transaction does not first meet an id that the restore failed to reserve. Neither the missing id nor the fuzzy write loses the ACL. It is lost because the restored cache reissues an id a node still holds, and a later `removeUsage` on that reissued id removes it.\n- **Why the remedy is not a fix.** Pausing writes while the tree is written:\n  - does nothing for snapshots already on disk, which are still loaded by the same code;\n  - does nothing for snapshots written by other or older servers;\n  - does nothing for snap sync, where `LearnerHandler` serializes the live leader tree for a learner, and that would also need the pause;\n  - and it costs write availability on every snapshot.\n\n### The second engineer: \"create replay over an existing node rewrites the ACL reference without releasing the old one\"\n\n- **This is a real secondary flaw.** In `DataTree.createNode`, `aclCache.convertAcls(acl)` increments the count before the existence check. The existing-node branch then replaces `existingChild.acl` without `removeUsage` of the previous id. When both ids are equal, it counts the same node twice.\n- **But it only over-counts.** That keeps an unused entry alive until a later reload rebuilds the counts. An over-count cannot drive a live entry to zero, so it cannot produce the missing ACL. The removal here comes from a `removeUsage` on an id that was reissued.\n- **Its fix alone is not enough, and can hurt.** If the branch released the previous reference without the reservation, its `removeUsage(previous)` could hit a stale id that has already been reissued to another ACL. That would decrement the wrong entry and could remove it.\n\n### The other rivals\n\n- **`DataTree.deleteNode`, `ReferenceCountedACLCache.removeUsage` and `convertLong`.** They behave as designed: removing an entry whose count reached zero is correct bookkeeping, and refusing an unknown id is correct.\n- **`ReferenceCountedACLCache.purgeUnused`.** It correctly drops entries that no loaded node counted.\n\nNone of these is the routine that first leaves the bookkeeping wrong.\n\n## 5. Lifetime of the damaged state\n\n- **Another restart did not help.** The server restores its latest snapshot and replays the log.\n  - **If it reloads the same snapshot and log,** replay is deterministic and reproduces the same state.\n  - **If it reloads a newer snapshot,** that snapshot carries the damage. `serialize` writes `config`'s id 3, while the table holds only existing keys, so at load `addUsage(3)` is ignored again. No create of `config` follows in the replay to repair it.\n- **A later restart can make it worse.** If the reloaded table's highest key is below the dangling id, `aclIndex` starts below it. Once later interning brings the counter to it, a new ACL interned on zk-2 receives id 3, and `config` silently resolves to that unrelated ACL, which may be more permissive. Its use is still not counted, so deleting the other node removes the entry again.\n- **Later writes to the node.** `DataTree.setData`, `deleteNode`, and `createNode` for a child (via the parent) call `getACL(...)` eagerly to filter watch events (passed to the watch managers' `triggerWatch`). On zk-2 these throw for the dangling node.\n  - **Live,** the exception escapes the apply path (`FinalRequestProcessor.applyRequest` calls `zks.processTxn` outside the response try-block).\n  - **During a later restart,** replaying such a write throws out of `DataTree.processTxn` and through `FileTxnSnapLog.processTransaction` / `fastForwardFromEdits`, which catch only `NoNodeException`, so the restore fails and zk-2 cannot start.\n  - **The same lookups also abort restores in a different case:** a node deleted and re-created inside the window, whose old incarnation's delete or setData is replayed before the re-create.\n- **Re-applying the ACL heals it.** The setACL is prepared on the leader and committed. On zk-2, `DataTree.setACL` calls `removeUsage(3)`, which is ignored because the id is absent, then `convertAcls(acl)`, which binds a valid, counted id.\n- **Re-syncing heals it, but only by snapshot.**\n  - **A DIFF or TRUNC sync** does not heal it. A DIFF keeps zk-2's own tree. A TRUNC (`ZKDatabase.truncateLog`) calls `clear()` but then `loadDataBase()` rebuilds the tree from zk-2's own snapshot and log, reproducing the same damage.\n  - **A SNAP sync** heals it: `Learner.syncWithLeader` calls `ZKDatabase.deserializeSnapshot`, whose `clear()` builds a new `DataTree` (and a new cache with `aclIndex` 0) from the leader's state. Wiping the data directory forces exactly that.\n  - **The same code can re-damage it.** That load is itself a fuzzy load through the same code, so the same pattern can recur if ACL churn coincides with it.\n- **Other routes into the state:**\n  - a learner's or observer's snap sync;\n  - the admin restore (`ZooKeeperServer.restoreFromSnapshot`, which calls `deserializeSnapshot(ia, cis)`);\n  - any startup through `ZKDatabase.loadDataBase` and `FileTxnSnapLog.restore`.\n- **Other readers of the leftover state:**\n  - `PrepRequestProcessor.getRecordForPath` (`aclForNode`) if zk-2 leads;\n  - the watch-trigger lookups above;\n  - the admin server's command authorization (`Commands.handleAuthorization`, which checks a node's ACL);\n  - snapshot serialization, which persists the dangling id.\n\n## 6. What a complete correction must change and preserve\n\n1. **Primary, in `ReferenceCountedACLCache.addUsage` (restore path).** For a node's id above `aclIndex`, raise `aclIndex` to it, even when the id is absent from the table. Then replay never reissues an id that a loaded node holds. `deserialize`'s key-only advance stays, and the reservation covers the references.\n2. **Secondary, in `DataTree.createNode`'s existing-node branch.** Under the node's lock, release the previous reference with `removeUsage(previousAcl)` after assigning the interned id, including when both ids are equal. This is safe only together with step 1: with reserved ids, a stale previous id is absent, and `removeUsage` ignores it.\n3. **Third site, the watch-trigger ACL lookups in `createNode` (parent), `deleteNode` (node and parent) and `setData`.** These must tolerate an id that is absent from the cache. Reservation deliberately leaves stale ids unresolved until their create replays, so with step 1 alone the replayed delete of `t-0390` above would throw in `convertLong` and abort the restore. The tolerant lookup must fail closed: map a missing id to an ACL granting no permissions. It must not map it to `null` or an empty list, because `ZooKeeperServer.checkACL` treats those as unrestricted, so watch events on that node would reach clients without READ permission.\n\nWhat the correction must preserve:\n- the snapshot format;\n- server-local ids, with repair taken from the transaction's ACL value rather than the snapshot's number;\n- fuzzy snapshots as such, with no pause on writes;\n- strict lookups on client paths (`getData`, `getACL`, `setWatches`), so a genuinely missing ACL still fails rather than reading as open.\n\n## Files on the path (under `zookeeper-server/src/main/java/org/apache/zookeeper/server/`)\n\n| File | Routines |\n| --- | --- |\n| `ReferenceCountedACLCache.java` | `deserialize`, `addUsage` (root); `convertAcls`, `convertLong`, `removeUsage`, `purgeUnused` |\n| `DataTree.java` | `serialize`, `deserialize`, `createNode`, `deleteNode`, `setData`, `setACL`, `getACL` |\n| `FileSnap.java` (`persistence`) | `deserialize` |\n| `FileTxnSnapLog.java` (`persistence`) | `restore`, `fastForwardFromEdits`, `processTransaction` |\n| `ZKDatabase.java` | `aclForNode`, `deserializeSnapshot`, `clear`, `loadDataBase` |\n| `FinalRequestProcessor.java` | `processRequest`, `applyRequest`, `handleGetDataRequest` |\n| `ZooKeeperServer.java` | `checkACL`, `restoreFromSnapshot` |\n| `SyncRequestProcessor.java` | the snapshot thread |\n| `Learner.java` (`quorum`) | `syncWithLeader` |\n| `LearnerHandler.java` (`quorum`) | the snapshot sent for a SNAP sync |\n\n## Summary for the maintainers\n\nWhen a server loads a fuzzy snapshot, `ReferenceCountedACLCache.deserialize` sets `aclIndex` only from the serialized ACL table. `ReferenceCountedACLCache.addUsage`, called by `DataTree.deserialize` for each node, ignores a node's id that is absent from that table without reserving it.\n\nDuring replay, `convertAcls` can therefore reissue an id that a loaded node still holds. A replayed `deleteNode` or `setACL` of that stale holder then `removeUsage`s the reissued id and removes another node's live ACL. On that server, every ACL-checked read of the surviving node fails in `convertLong` (a marshalling error), and writes to it throw on apply or abort a later restore.\n\nFuzzy snapshots are by design and are not the cause. The `createNode` existing-node branch only over-counts.\n\nThe damage survives restarts and can later rebind the id to an unrelated ACL. It heals only through `setACL` or a SNAP re-sync.\n\nThe fix needs three changes: reserve referenced ids in `addUsage`; release the previous reference in `createNode`'s existing-node branch; and give the watch-trigger lookups a non-throwing, fail-closed lookup. The snapshot format and strict client lookups stay as they are.\n"
+  }
+ ]
+}

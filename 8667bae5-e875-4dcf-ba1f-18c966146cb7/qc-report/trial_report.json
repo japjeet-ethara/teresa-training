@@ -1,0 +1,366 @@
+{
+  "qc_prompt_revision": "2026-10-27/harbor-0.24.0+rewardkit-0.2.x",
+  "layer": "L2",
+  "l1_certificate": "2026-11-30T17:42:40+00:00",
+  "l1_verdict": "READY_FOR_HARNESS",
+  "trials_audited": 1,
+  "l1_escapes": [],
+  "trials": [
+    {
+      "trial": "/mnt/c/Users/AmanT-GRP1873/Desktop/harness/delivery/8667bae5-e875-4dcf-ba1f-18c966146cb7/trajectories/claude-opus-5/run-01",
+      "task": "/mnt/c/Users/AmanT-GRP1873/Desktop/harness/delivery/8667bae5-e875-4dcf-ba1f-18c966146cb7/task",
+      "name": "claude-opus-5/run-01",
+      "agent": "openhands",
+      "model": "claude-opus-5",
+      "steps": 93,
+      "stats": {
+        "R0_certificate": {
+          "certificate": "2026-11-30T17:42:40+00:00",
+          "l1_verdict": "READY_FOR_HARNESS",
+          "task_unchanged_since_certification": true,
+          "graded_with_certified_rubric": true,
+          "fingerprint_changes": {
+            "changed": false,
+            "parts": [],
+            "files": [],
+            "cosmetic_files": [],
+            "rerun_inference": false,
+            "rerun_grading": false
+          },
+          "changed_without_affecting_this_run": []
+        },
+        "R12_answer_staged": {
+          "last_step": 93,
+          "step_message_chars": 14273,
+          "finish_message_chars": 3035,
+          "both_populated": true,
+          "graded_answer_chars": null,
+          "missing_half": "not checked: the answer the grader staged was not kept in the trial directory"
+        },
+        "R6_R10_grading": {
+          "reward": 0.4344,
+          "reward_derived": 0.4344,
+          "aggregation": "weighted-mean",
+          "dimension_aggregation": {
+            "judge": "weighted-sum",
+            "test_output": "weighted-sum"
+          },
+          "dimension_scores": {
+            "judge": 0.303,
+            "test_output": 0.96
+          },
+          "criteria_signature": {
+            "judge": [
+              [
+                "C01_root_restore_reservation",
+                0.037877
+              ],
+              [
+                "C03_excl_create_replay_branch",
+                0.037879
+              ],
+              [
+                "C04_excl_delete_removeusage",
+                0.037879
+              ],
+              [
+                "C05_excl_convertlong",
+                0.022727
+              ],
+              [
+                "C06_mech_fuzzy_window",
+                0.037879
+              ],
+              [
+                "C07_mech_replay_contract",
+                0.022727
+              ],
+              [
+                "C08_mech_reissue",
+                0.037879
+              ],
+              [
+                "C10_mech_remove_live_entry",
+                0.037879
+              ],
+              [
+                "C11_symptom_marshalling",
+                0.037879
+              ],
+              [
+                "C12_why_only_zk2",
+                0.022727
+              ],
+              [
+                "C13_why_one_node_no_repro",
+                0.007576
+              ],
+              [
+                "C15_diag_fuzzy_not_the_loss",
+                0.037879
+              ],
+              [
+                "C16_remedy_insufficient",
+                0.037879
+              ],
+              [
+                "C16b_remedy_unnecessary",
+                0.022727
+              ],
+              [
+                "C17_second_engineer_overcount",
+                0.037879
+              ],
+              [
+                "C18_second_fix_alone_harmful",
+                0.022727
+              ],
+              [
+                "C19_life_restart_again",
+                0.022727
+              ],
+              [
+                "C20_life_restart_rebind",
+                0.037879
+              ],
+              [
+                "C21_life_setacl_heals",
+                0.037879
+              ],
+              [
+                "C22_life_snap_resync_heals",
+                0.037879
+              ],
+              [
+                "C23_life_snap_is_fuzzy_load",
+                0.037879
+              ],
+              [
+                "C24_life_later_writes_throw",
+                0.037879
+              ],
+              [
+                "C25_life_replay_aborts_restore",
+                0.022727
+              ],
+              [
+                "C27_routes_other_loads",
+                0.037879
+              ],
+              [
+                "C29_readers_leftover",
+                0.007576
+              ],
+              [
+                "C30_fix_reserve_ids",
+                0.037879
+              ],
+              [
+                "C31_fix_release_previous",
+                0.037879
+              ],
+              [
+                "C32_fix_tolerant_watch_lookup",
+                0.037879
+              ],
+              [
+                "C33_fix_fail_closed",
+                0.037879
+              ],
+              [
+                "C35_preserve_format_local_ids",
+                0.022727
+              ],
+              [
+                "C35b_preserve_local_ids",
+                0.022727
+              ],
+              [
+                "C36_preserve_strict_client_paths",
+                0.022727
+              ]
+            ],
+            "test_output": [
+              [
+                "answer_grounded",
+                0.02
+              ],
+              [
+                "modified_code_penalty",
+                -0.1
+              ],
+              [
+                "read_aclfornode_zkd",
+                0.02
+              ],
+              [
+                "read_addusage_rc",
+                0.1
+              ],
+              [
+                "read_convertacls_rc",
+                0.1
+              ],
+              [
+                "read_convertlong_rc",
+                0.06
+              ],
+              [
+                "read_createnode_dt",
+                0.06
+              ],
+              [
+                "read_deletenode_dt",
+                0.06
+              ],
+              [
+                "read_deserialize_dt",
+                0.1
+              ],
+              [
+                "read_deserialize_fs",
+                0.02
+              ],
+              [
+                "read_deserialize_rc",
+                0.1
+              ],
+              [
+                "read_fastforward_ftsl",
+                0.06
+              ],
+              [
+                "read_getdatareq_frp",
+                0.02
+              ],
+              [
+                "read_purgeunused_rc",
+                0.06
+              ],
+              [
+                "read_removeusage_rc",
+                0.06
+              ],
+              [
+                "read_serialize_dt",
+                0.06
+              ],
+              [
+                "read_setacl_dt",
+                0.06
+              ],
+              [
+                "read_setdata_dt",
+                0.02
+              ],
+              [
+                "read_syncwithleader_lrn",
+                0.02
+              ]
+            ]
+          },
+          "tests": {
+            "criteria": 19,
+            "failed": [
+              "read_setdata_dt",
+              "read_syncwithleader_lrn"
+            ],
+            "penalties_fired": [],
+            "aggregation": "weighted-sum",
+            "silent": [],
+            "unpaid_display": [],
+            "reward_cost": {
+              "read_setdata_dt": 0.004,
+              "read_syncwithleader_lrn": 0.004
+            }
+          }
+        },
+        "R13_grading_aligned": {
+          "reward_json": 0.4344,
+          "also_recorded_in": {
+            "result.json": 0.4344,
+            "summary.json runs[]": 0.4344
+          },
+          "extra_grading_files": [],
+          "summary_aggregate": "consistent with its own runs[]"
+        },
+        "R7_comments": {
+          "source_files_displayed": 5,
+          "source_lines_displayed": 971,
+          "comment_lines_displayed": 0,
+          "examples": [],
+          "unattributed_displays": [],
+          "extensions_without_string_state": []
+        },
+        "R14_log_commands": {
+          "checked": true,
+          "compared": 40,
+          "mismatched": 0,
+          "graded_from_raw_events": false,
+          "unreadable_events": 0
+        },
+        "R16_conceded_zeros": {
+          "checked": true,
+          "conceded": [
+            "C04",
+            "C17",
+            "C20",
+            "C24",
+            "C25",
+            "C33"
+          ],
+          "share": 0.2121
+        },
+        "R15_false_failure": {
+          "checked": true,
+          "zeroed_groups": []
+        },
+        "R1_thinking": {
+          "llm_turns": 80,
+          "turns_with_thinking": 67,
+          "thinking_share": 0.838,
+          "reasoning_effort": [
+            "high"
+          ],
+          "reasoning_tokens": 97423
+        },
+        "R2_internet": {
+          "agent_network_mode": "allowlist",
+          "attempts": 2,
+          "blocked": 0,
+          "succeeded": 0,
+          "unverified": 2,
+          "succeeded_detail": []
+        },
+        "R3_R5_R9_cost_cache": {
+          "agent_cost_usd": 15.114401,
+          "judge_cost_usd": 1.9242700000000001,
+          "total_cost_usd": 17.038671,
+          "cost_basis": "claude-opus-5",
+          "usd_per_mtok": {
+            "input": 5.0,
+            "cache_read": 0.5,
+            "cache_write": 6.25,
+            "output": 25.0
+          },
+          "agent_prompt_tokens": 4647885,
+          "agent_completion_tokens": 467316,
+          "agent_cache_read_tokens": 4455231,
+          "agent_cache_write_tokens": 192492,
+          "agent_cache_hit_share": 0.959,
+          "judge_input_tokens": 243134,
+          "judge_output_tokens": 28344,
+          "judge_reasoning_tokens": 0,
+          "judge_cache_write_tokens": 0,
+          "judge_cache_read_tokens": 0
+        },
+        "R8_prompt": {
+          "system_prompt_chars": 12842,
+          "instruction_verbatim": true
+        }
+      },
+      "findings": []
+    }
+  ],
+  "findings": []
+}
