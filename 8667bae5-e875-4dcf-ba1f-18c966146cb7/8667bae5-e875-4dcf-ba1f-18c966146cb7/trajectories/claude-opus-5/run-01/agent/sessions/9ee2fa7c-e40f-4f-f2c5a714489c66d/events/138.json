@@ -1,1 +1,0 @@
-{"id": 138, "timestamp": "2026-11-29T20:37:39.423221", "source": "environment", "message": "", "observation": "agent_state_changed", "content": "", "extras": {"agent_state": "awaiting_user_input", "reason": ""}}
